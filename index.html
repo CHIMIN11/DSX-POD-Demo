@@ -480,16 +480,19 @@ const texSGEnd=tex(640,600,(g,w,h)=>{sgBase(g,w,h);
   for(let i=0;i<260;i++){g.fillStyle=`rgba(90,84,74,${Math.random()*0.05})`;g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*6,1+Math.random()*3);}});
 const mSGE=new THREE.MeshStandardMaterial({map:photoTex(SG_END_PHOTO),roughness:.62,metalness:.08});
 
-const sg=new THREE.Mesh(new THREE.BoxGeometry(0.9,2.42,W-0.5),[mSGS,mSGE,mSGt,mSGt,mSGF,mSGt]);
-sg.position.set(-L/2+0.72,B+1.25,0);
-// 3D relief on the switchgear: framed window with real cables, red knob, plinth, top cap, lifting eyes, cable run to the tray
-{const D=W-0.5,FX=-0.45,uz=px=>-D/2+px/640*D,vy=py=>1.21-py/600*2.42;
+// switchgear proportions measured from the keynote frame: ~2.1 m cabinet on a short stand, top ~2.4 m, clear of the roof services
+const SGH=2.08,SGS=0.16,SGD=W-0.5;
+const sg=new THREE.Mesh(new THREE.BoxGeometry(0.9,SGH,SGD),[mSGS,mSGE,mSGt,mSGt,mSGF,mSGt]);
+sg.position.set(-L/2+0.72,B+SGS+SGH/2,0);
+{const D=SGD,top=SGH/2;
  const frameM=new THREE.MeshStandardMaterial({color:'#e9e7e2',roughness:.5,metalness:.15}),cblM=new THREE.MeshStandardMaterial({color:'#1d1f23',roughness:.55});
- const z0=uz(226),z1=uz(300),y0=vy(104),y1=vy(324),zc=(z0+z1)/2,yc=(y0+y1)/2,fw=z1-z0,fh=y0-y1;
- const plinth=box(0.86,0.08,D-0.04,new THREE.MeshStandardMaterial({color:'#3a3c40',roughness:.6}));plinth.position.y=-1.21-0.0+0.04;sg.add(plinth);
- const cap=box(0.94,0.04,D+0.04,frameM);cap.position.y=1.23;sg.add(cap);
- [[-0.38,-D/2+0.08],[-0.38,D/2-0.08],[0.38,-D/2+0.08],[0.38,D/2-0.08]].forEach(([x,z])=>{const e=new THREE.Mesh(new THREE.TorusGeometry(0.03,0.008,6,12),frameM);e.position.set(x,1.28,z);sg.add(e);});
- for(let i=0;i<5;i++){const z=-0.62+i*0.07;const c=new THREE.CatmullRomCurve3([new THREE.Vector3(-0.28+i*0.02,1.24,z),new THREE.Vector3(-0.28+i*0.02,1.42,z),new THREE.Vector3(-0.05,1.5,-0.72),new THREE.Vector3(0.55,1.44,-0.78)]);
+ const stand=new THREE.MeshStandardMaterial({color:'#2c2e32',roughness:.6,metalness:.3});
+ const plinth=box(0.84,SGS,D-0.06,stand);plinth.position.y=-top-SGS/2;sg.add(plinth);
+ [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{const f=box(0.08,0.03,0.08,stand);f.position.set(sx*0.38,-top-SGS+0.015,sz*(D/2-0.06));sg.add(f);});
+ const cap=box(0.94,0.04,D+0.04,frameM);cap.position.y=top+0.02;sg.add(cap);
+ [[-0.38,-D/2+0.08],[-0.38,D/2-0.08],[0.38,-D/2+0.08],[0.38,D/2-0.08]].forEach(([x,z])=>{const e=new THREE.Mesh(new THREE.TorusGeometry(0.03,0.008,6,12),frameM);e.position.set(x,top+0.07,z);sg.add(e);});
+ const tray=2.74-(B+SGS+SGH/2);
+ for(let i=0;i<5;i++){const z=-0.62+i*0.07;const c=new THREE.CatmullRomCurve3([new THREE.Vector3(-0.28+i*0.02,top+0.03,z),new THREE.Vector3(-0.28+i*0.02,top+0.2,z),new THREE.Vector3(-0.05,tray+0.02,-0.72),new THREE.Vector3(0.55,tray,-0.78)]);
    sg.add(new THREE.Mesh(new THREE.TubeGeometry(c,20,0.026,8,false),cblM));}}
 part(sg,6,7,v3(-3,0,0));
 
@@ -553,8 +556,8 @@ const cbox=box(0.12,0.12,0.06,M.red);cbox.position.set(ax-0.68,ay-0.16,az);part(
 // overhead, traced from the keynote cutaway: red suppression main with a sprinkler drop over every rack,
 // two thick silver-grey coolant mains with flanges and clamp hangers, ladder trays carrying the Spectrum-X cable runs
 function pipeX(len,r,y,z,m){const p=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,18),m||M.red);p.rotation.z=Math.PI/2;p.position.set(0,y,z);return p;}
-const steel=new THREE.MeshStandardMaterial({color:'#9aa1a9',metalness:.85,roughness:.32});
-const steelDark=new THREE.MeshStandardMaterial({color:'#5d636b',metalness:.8,roughness:.4});
+const steel=new THREE.MeshStandardMaterial({color:'#2b2e33',metalness:.75,roughness:.3});
+const steelDark=new THREE.MeshStandardMaterial({color:'#6a6f76',metalness:.8,roughness:.35});
 const rackXs=racks.map(r=>r.position.x),cabledXs=racks.filter(r=>r.userData.rack.kind!=='P').map(r=>r.position.x),spxXs=racks.filter(r=>!'PD'.includes(r.userData.rack.kind)).map(r=>r.position.x);
 // red fire-suppression main + a drop and sprinkler head above each rack
 const mainLen=xm(11.75)-xm(1.1),mainX=(xm(11.75)+xm(1.1))/2;
@@ -569,7 +572,7 @@ const CL=L-1.0,CX=0.2;
   const p=pipeX(CL,r,2.79,z,steel);p.position.x=CX;part(p,8.7+k*0.05,9.7+k*0.05,v3(0,2,0));
   for(let x=CX-CL/2+0.3;x<CX+CL/2-0.2;x+=1.6){
     const fl=new THREE.Mesh(new THREE.CylinderGeometry(r+0.022,r+0.022,0.04,18),steelDark);fl.rotation.z=Math.PI/2;fl.position.set(x,2.79,z);part(fl,9.0,9.8,v3(0,2,0));
-    const cl=box(0.05,0.1,r*2+0.05,steelDark);cl.position.set(x+0.5,2.86,z);part(cl,9.0,9.8,v3(0,2,0));}
+    const cl=box(0.05,0.1,r*2+0.05,steelDark);cl.position.set(x+0.5,2.82,z);part(cl,9.0,9.8,v3(0,2,0));}
 });
 // rack drops from the mains (liquid-cooled racks only)
 cabledXs.forEach((x,i)=>[[-0.16,-0.08],[0.2,0.08]].forEach(([z,dx])=>{
