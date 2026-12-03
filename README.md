@@ -2,7 +2,7 @@
 
 **Live:** https://chimin11.github.io/DSX-POD-Demo/
 
-An interactive 3D concept walkthrough of the NVIDIA Vera Rubin DSX POD — the container is the AI factory. Runs in the browser on desktop and mobile, English by default with a 中文 toggle.
+An interactive 3D educational walkthrough of the NVIDIA Vera Rubin DSX POD — the container is the AI factory. Runs in the browser on desktop and mobile, English by default with a 中文 toggle.
 
 ## Chapters
 
@@ -35,7 +35,7 @@ Single `index.html`, three.js r128 loaded from CDN, all textures drawn in code. 
 
 ## Notice
 
-Personal concept piece, not an official NVIDIA product or publication. NVIDIA, Vera Rubin, Spectrum-X and DSX are trademarks of NVIDIA Corporation. Figures are taken from NVIDIA's public materials; the 3D scene, layout and all readouts in the Twin overlay are illustrative. The switchgear faces are textured from a frame of NVIDIA's keynote render.
+Personal technology-education project (個人科技教育作品), based on NVIDIA's public materials. NVIDIA, Vera Rubin, Spectrum-X and DSX are trademarks of NVIDIA Corporation. Figures are taken from the sources above; the 3D scene, layout and all readouts in the Twin overlay are illustrative. The switchgear faces are textured from a frame of NVIDIA's keynote render.
 
 ---
 
