@@ -143,7 +143,7 @@ renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#050607');scene.fog=new THREE.Fog('#050607',35,230);
-const camera=new THREE.PerspectiveCamera(40,1,0.1,900);
+const camera=new THREE.PerspectiveCamera(40,1,0.1,900);let fovGoal=40;
 const controls=new THREE.OrbitControls(camera,canvas);
 controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.48;controls.minDistance=2.5;controls.maxDistance=320;
 
@@ -293,12 +293,14 @@ const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 // interior: matches the keynote cutaway, left to right:
 // switchgear · control panel · suppression cylinder · [3× NVL72 + power rack] · aisle · [4× NVL72] · aisle · [power rack + network ×3]
-const RZ=-0.55,RH=2.35,RW=0.6,RY=B+0.02+RH/2;
+const RZ=-0.55,RH=2.35,RW=0.62,RY=B+0.02+RH/2;
 const xm=m=>-L/2+0.12+m;
+// rack line-up measured from the keynote cutaway: [3 NVL72 + power] [CDU + 4 NVL72] [power + 3 network], 0.2 m between groups
+const GROUPS=[[2.91,'CCCP'],[5.59,'DCCCC'],[8.89,'PFSF']];
 // floor assembly, after the keynote's exploded view: the racks lift, the base arrives as four
 // segments sliding in from alternating sides (each carrying its rack-group floor plate), then the racks settle
 const segs=[];
-[[0,2.2],[2.2,5.2],[5.2,8.6],[8.6,L-0.24]].forEach(([m0,m1],i)=>{
+[[0,2.85],[2.85,5.49],[5.49,8.79],[8.79,L-0.24]].forEach(([m0,m1],i)=>{
   const g=new THREE.Group(),len=m1-m0+(i===0||i===3?0.12:0)-0.004,cx=xm((m0+m1)/2)+(i===0?-0.06:i===3?0.06:0);
   // ISO base frame: light bottom side rails, dark recessed floor, cross members underneath
   [-1,1].forEach(s=>{const rail=box(len,B,0.11,M.baseRail);rail.position.set(0,B/2,s*(W/2-0.055));g.add(rail);
@@ -306,8 +308,8 @@ const segs=[];
     const groove=box(len,0.012,0.004,M.dark);groove.position.set(0,B*0.62,s*(W/2+0.001));g.add(groove);});
   for(let x=-len/2+0.25;x<len/2;x+=0.5){const cm=box(0.07,B*0.7,W-0.22,M.dark);cm.position.set(x,B*0.4,0);g.add(cm);}
   const dk=box(len-0.02,0.03,W-0.22,M.deck);dk.position.y=B-0.005;g.add(dk);
-  if(i>0){const n=4,w=n*RW+0.16;const pl=box(w,0.035,1.42,new THREE.MeshStandardMaterial({color:'#5d636b',metalness:.8,roughness:.4}));
-    pl.position.set(xm(m0+(i===1?0.05:i===2?0.52:0.45)+n*RW/2)-cx,B+0.01,RZ+0.08);g.add(pl);
+  if(i>0){const G=GROUPS[i-1],n=G[1].length,w=n*RW+0.16;const pl=box(w,0.035,1.42,new THREE.MeshStandardMaterial({color:'#5d636b',metalness:.8,roughness:.4}));
+    pl.position.set(xm(G[0]+n*RW/2)-cx,B+0.01,RZ+0.08);g.add(pl);
     const lip=box(w,0.012,0.04,M.frame);lip.position.set(pl.position.x,B+0.03,RZ+0.8);g.add(lip);}
   g.position.set(cx,0,0);const a=5.25+i*0.28;part(g,a,a+0.75,v3(0,0,(i%2?-1:1)*3.4));segs.push(g);
 });
@@ -420,7 +422,11 @@ const texControl=tex(256,512,(g,w,h)=>{g.fillStyle='#a4aab1';g.fillRect(0,0,w,h)
     g.fillStyle=['#e8382f','#e9eef2','#7ccf22','#f2c23a'][(r*3+c)%4];g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle='#e8eaec';g.fillRect(x-12,y+18,24,6);}});
 const mk=(t,emi)=>new THREE.MeshStandardMaterial({map:t,roughness:.6,emissiveMap:emi?t:null,emissive:emi?'#ffffff':'#000000',emissiveIntensity:emi?.25:0});
 M.rackC=mk(texNVL,true);M.rackN=mk(texNetFull,true);
-const MAT={C:M.rackC,P:mk(texPwrRack,false),F:M.rackN,S:mk(texNetSw,true)};
+const texCDUrow=tex(256,512,(g,w,h)=>{g.fillStyle='#0b0c0e';g.fillRect(0,0,w,h);g.fillStyle='#17191c';g.fillRect(12,12,w-24,h-24);
+  g.fillStyle='#08090a';g.fillRect(126,14,3,h-28);g.fillStyle='#9fd6ff';g.fillRect(150,70,48,24);g.fillStyle='#24272c';g.fillRect(150,104,48,8);
+  g.fillStyle='#050506';for(let y=380;y<h-30;y+=8)for(let x=30;x<w-30;x+=8)g.fillRect(x,y,4,4);
+  g.fillStyle='#2b2e34';g.fillRect(104,240,6,60);g.fillRect(146,240,6,60);});
+const MAT={C:M.rackC,P:mk(texPwrRack,false),F:M.rackN,S:mk(texNetSw,true),D:mk(texCDUrow,false)};
 const texStrand=tex(64,64,(g,w,h)=>{for(let y=0;y<h;y+=2){g.fillStyle=gold();g.fillRect(0,y,w,2);}g.fillStyle='rgba(0,0,0,.35)';for(let y=0;y<h;y+=8)g.fillRect(0,y,w,1);});
 texStrand.wrapS=texStrand.wrapT=THREE.RepeatWrapping;texStrand.repeat.set(2,2);
 const goldArch=new THREE.MeshStandardMaterial({map:texStrand,color:'#ffffff',roughness:.7,metalness:.05,emissive:'#1a1403',emissiveIntensity:.4});
@@ -438,19 +444,19 @@ const texNetBare=texHi(256,512,(g,w,h)=>{
   for(let y=30;y<470;y+=22){g.fillStyle='#b9aa80';g.fillRect(40,y,176,9);g.fillStyle='#3a3426';for(let k=0;k<16;k++)g.fillRect(46+k*10.5,y+3,5,3);}
   [[40,40],[190,30]].forEach(([y,hh])=>{g.fillStyle='#16171a';g.fillRect(36,y,184,hh);g.fillStyle='#9fd6ff';g.fillRect(112,y+hh/2-5,32,10);});});
 const racks=[];let HERO=0,order=0;
-[[2.25,'CCCP'],[5.72,'CCCC'],[9.05,'PFSF']].forEach(([m0,codes],gi)=>codes.split('').forEach((k,j)=>{
+GROUPS.forEach(([m0,codes],gi)=>codes.split('').forEach((k,j)=>{
   const r=new THREE.Group();
-  const cabled=MAT[k],bare=k==='C'?texNVLBare:(k==='P'?null:texNetBare);
+  const cabled=MAT[k],bare=k==='C'?texNVLBare:(k==='P'||k==='D'?null:texNetBare);
   const front=bare?new THREE.MeshStandardMaterial({map:bare,emissiveMap:bare,emissive:'#ffffff',emissiveIntensity:.05,roughness:.6}):cabled;
   r.add(new THREE.Mesh(new THREE.BoxGeometry(RW-0.02,RH,1.2),[M.dark,M.dark,M.dark,M.dark,front,M.dark]));
   r.userData.rack={kind:k,front,bare,cabled,stubs:[],at:8.6+order*0.14};
-  if(k!=='P')[-1,1].forEach(sd=>{
+  if(k!=='P'&&k!=='D')[-1,1].forEach(sd=>{
     // arc endpoint 'π' sits on the front leg; the arc rises and runs inward + rearward
     const dir=new THREE.Vector3(-sd*0.32,0,-0.95),R=0.15;
     const st=new THREE.Mesh(stubGeo,goldArch);st.rotation.y=Math.atan2(-dir.z,dir.x);st.scale.y=0.9;
     st.position.set(sd*0.222+dir.x*R,RH/2-0.01,0.6+dir.z*R);r.add(st);r.userData.rack.stubs.push(st);});
   r.position.set(xm(m0+j*RW+RW/2),RY,RZ);
-  if(gi===1&&j===0){HERO=racks.length;part(r,0.3,1.6,v3(0,2.5,0));}
+  if(gi===1&&j===1){HERO=racks.length;part(r,0.3,1.6,v3(0,2.5,0));}
   else part(r,5.6+order*0.17,6.5+order*0.17,v3(0,0,4));
   anim[anim.length-1].useN=true;order++;racks.push(r);
 }));
@@ -493,7 +499,7 @@ const cpBody=new THREE.MeshStandardMaterial({color:'#8f959c',roughness:.45,metal
 cp.add(new THREE.Mesh(new THREE.BoxGeometry(0.6,1.55,0.32),[cpBody,cpBody,cpBody,cpBody,new THREE.MeshStandardMaterial({map:texControl,roughness:.5}),cpBody]));
 [[-0.26,-0.1],[0.26,-0.1],[-0.26,0.1],[0.26,0.1]].forEach(([x,z])=>{const l=box(0.04,0.45,0.04,M.dark);l.position.set(x,-1.0,z);cp.add(l);});
 [-0.18,-0.06,0.06].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.7,8),M.dark);c.position.set(x,1.12,-0.05);cp.add(c);});
-cp.position.set(xm(1.36),B+0.45+0.775,-0.75);part(cp,6.2,7.1,v3(0,0,3));
+cp.position.set(xm(1.62),B+0.45+0.775,-0.75);part(cp,6.2,7.1,v3(0,0,3));
 // fire suppression, traced from the keynote close-up: twin agent cylinders with brass valve heads and gauges,
 // flexible discharge hoses into a manifold, riser with inline valve up to the overhead main, alarm panel with conduits
 const brass=new THREE.MeshStandardMaterial({color:'#c9a24a',metalness:.85,roughness:.3});
@@ -534,10 +540,10 @@ const iv=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.09,14),brass);iv.
 const wheel=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.009,6,16),M.red);wheel.position.set(RX,2.12,0.08);fs.add(wheel);
 const ps=box(0.07,0.1,0.06,new THREE.MeshStandardMaterial({color:'#e9ebee',roughness:.5}));ps.position.set(RX+0.08,2.3,0);fs.add(ps);
 const tee=box(0.1,0.1,0.1,M.red);tee.position.set(RX,2.66-B,0);fs.add(tee);
-fs.position.set(xm(1.8),B,-0.35);part(fs,8.4,9.3,v3(0,3,0));
+fs.position.set(xm(2.35),B,-0.35);part(fs,8.4,9.3,v3(0,3,0));
 // alarm / release panel on the back wall, with red conduits up the wall and across to the cylinders
 const alarm=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.52,0.12),[M.red,M.red,M.red,M.red,new THREE.MeshStandardMaterial({map:texAlarm,roughness:.5}),M.red]);
-const ax=xm(1.86),ay=2.0,az=-1.1;alarm.position.set(ax,ay,az);part(alarm,8.5,9.3,v3(0,0,-1));
+const ax=xm(2.2),ay=2.0,az=-1.1;alarm.position.set(ax,ay,az);part(alarm,8.5,9.3,v3(0,0,-1));
 const cond=(pts,r,m)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),false,'catmullrom',0.02);return new THREE.Mesh(new THREE.TubeGeometry(c,40,r||0.016,8,false),m||M.red);};
 [cond([[ax-0.12,ay+0.26,az],[ax-0.12,ay+0.5,az],[ax-0.18,ay+0.56,az],[ax-0.62,ay+0.56,az],[ax-0.68,ay+0.5,az],[ax-0.68,ay-0.1,az]]),
  cond([[ax+0.12,ay+0.26,az],[ax+0.12,2.5,az],[ax+0.18,2.62,az],[ax+0.7,2.62,az]]),
@@ -549,7 +555,7 @@ const cbox=box(0.12,0.12,0.06,M.red);cbox.position.set(ax-0.68,ay-0.16,az);part(
 function pipeX(len,r,y,z,m){const p=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,18),m||M.red);p.rotation.z=Math.PI/2;p.position.set(0,y,z);return p;}
 const steel=new THREE.MeshStandardMaterial({color:'#9aa1a9',metalness:.85,roughness:.32});
 const steelDark=new THREE.MeshStandardMaterial({color:'#5d636b',metalness:.8,roughness:.4});
-const rackXs=racks.map(r=>r.position.x),cabledXs=racks.filter(r=>r.userData.rack.kind!=='P').map(r=>r.position.x);
+const rackXs=racks.map(r=>r.position.x),cabledXs=racks.filter(r=>r.userData.rack.kind!=='P').map(r=>r.position.x),spxXs=racks.filter(r=>!'PD'.includes(r.userData.rack.kind)).map(r=>r.position.x);
 // red fire-suppression main + a drop and sprinkler head above each rack
 const mainLen=xm(11.75)-xm(1.1),mainX=(xm(11.75)+xm(1.1))/2;
 const rp=pipeX(mainLen,0.045,2.66,-0.35);rp.position.x=mainX;part(rp,8.8,9.8,v3(0,2,0));
@@ -580,7 +586,7 @@ part(ladder(L-1.2,0.3,2.7,0.62,0.3),8.8,9.8,v3(0,2,0));
 // Spectrum-X cable runs: gold bundles laid in the back tray, a drop into every cabled rack
 const spxMat=new THREE.MeshStandardMaterial({map:texStrand,color:'#ffffff',roughness:.65,metalness:.05,emissive:'#2a1f04',emissiveIntensity:.5});
 [-0.12,0,0.12].forEach((dz,k)=>{const b=pipeX(L-1.0,0.045,2.76,-0.78+dz,spxMat);b.position.x=0.15;b.scale.set(1,1,1);part(b,9.9+k*0.06,10.5+k*0.06,v3(0,1.5,0));});
-cabledXs.forEach((x,i)=>{const h=2.74-(RY+RH/2)+0.02;const d=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,h,10),spxMat);d.position.set(x,(2.74+RY+RH/2)/2,-0.78);
+spxXs.forEach((x,i)=>{const h=2.74-(RY+RH/2)+0.02;const d=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,h,10),spxMat);d.position.set(x,(2.74+RY+RH/2)/2,-0.78);
   part(d,10.2+i*0.03,10.8+i*0.03,v3(0,1.2,0));});
 // conduits and fittings near the switchgear
 for(let i=0;i<4;i++){const f=box(0.08,0.12,0.08,M.base);f.position.set(-0.6+i*0.25,2.72,-0.03);part(f,9.2,9.9,v3(0,2,0));}
@@ -588,7 +594,7 @@ for(let i=0;i<4;i++){const f=box(0.08,0.12,0.08,M.base);f.position.set(-0.6+i*0.
 {const g=new THREE.Group();[[-0.38,-0.2],[0.38,-0.2],[-0.38,0.2],[0.38,0.2]].forEach(([x,z])=>{const p=box(0.03,1.25,0.03,M.dark);p.position.set(x,0.625,z);g.add(p);});
  [0.45,0.95].forEach(y=>{[-0.2,0.2].forEach(z=>{const s=box(0.79,0.03,0.03,M.dark);s.position.set(0,y,z);g.add(s);});[-0.38,0.38].forEach(x=>{const s=box(0.03,0.03,0.43,M.dark);s.position.set(x,y,0);g.add(s);});});
  const base=box(0.82,0.04,0.46,M.dark);base.position.y=0.02;g.add(base);
- g.position.set(xm(1.8),B,-0.35);part(g,8.3,9.2,v3(0,3,0));}
+ g.position.set(xm(2.35),B,-0.35);part(g,8.3,9.2,v3(0,3,0));}
 
 // shell close-up (ch2)
 const roof=new THREE.Mesh(new THREE.BoxGeometry(L-0.1,0.06,W-0.1),[M.white,M.white,M.white,M.inner,M.white,M.white]);roof.position.y=H+0.0;part(roof,12,13,v3(0,4,0));
@@ -803,7 +809,7 @@ function twinPanel(dt,time){twAcc+=dt;if(twAcc<0.5||!TW.on)return;twAcc=0;
 // ---------- Spectrum-X moment (ch3): cable fronts light up in a left-to-right sweep, pulses run along the overhead bundles ----------
 const SPX={t0:17.1,t1:25.3};
 const warm=new THREE.Color('#ffb44a'),white=new THREE.Color('#ffffff');
-const spxLights=[[-3.1],[0.4],[3.9]].map(([x])=>{const l=new THREE.PointLight('#ffc766',0,3.6,1.6);l.position.set(x,1.6,0.9);hero.add(l);return l;});
+const spxLights=GROUPS.map(([m0,c])=>[xm(m0+c.length*RW/2)]).map(([x])=>{const l=new THREE.PointLight('#ffc766',0,3.6,1.6);l.position.set(x,1.6,0.9);hero.add(l);return l;});
 const pulseI=new THREE.InstancedMesh(new THREE.SphereGeometry(0.035,8,6),new THREE.MeshBasicMaterial({color:'#fff3c2',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),120);
 pulseI.frustumCulled=false;hero.add(pulseI);
 const bxA=-L/2+0.75,bxB=L/2-0.45;
@@ -823,7 +829,7 @@ function spectrumX(Tn,time){
   let n=0;const put=(x,y,z,s)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(s);dummy.updateMatrix();pulseI.setMatrixAt(n++,dummy.matrix);};
   [-0.12,0,0.12].forEach((dz,k)=>{for(let i=0;i<18;i++){const u=(i/18+time*0.35+k*0.13)%1;put(bxA+(bxB-bxA)*u,2.76,-0.78+dz,0.9);}});
   const yt=2.74,yb=RY+RH/2;
-  cabledXs.forEach((x,i)=>{for(let j=0;j<5;j++){const u=(j/5+time*0.8+i*0.21)%1;put(x+(j%2?0.015:-0.015),yt-(yt-yb)*u,-0.78,0.75);}});
+  spxXs.forEach((x,i)=>{for(let j=0;j<5;j++){const u=(j/5+time*0.8+i*0.21)%1;put(x+(j%2?0.015:-0.015),yt-(yt-yb)*u,-0.78,0.75);}});
   for(;n<120;n++)put(0,-50,0,0.0001);
   pulseI.instanceMatrix.needsUpdate=true;
 }
@@ -863,8 +869,8 @@ function view(i){
   const n=narrow();
   return [
     {p:n?[2.3,2.4,5.6]:[2.0,2.0,4.4],t:[racks[HERO].position.x,1.3,-0.4]},
-    {p:n?[3.5,2.6,13]:[3,2.3,9.5],t:[0.3,1.1,-0.5]},
-    {p:n?[2,2.2,17]:[1.6,1.9,11.5],t:[0,1.35,-0.3]},
+    {p:n?[4,3,17]:[3.6,2.6,12.5],t:[0.9,1.1,-0.5]},
+    {p:n?[-20,2.4,30]:[-10,1.9,14],t:n?[-0.4,1.3,0]:[-1,1.35,-0.3],f:n?42:25},
     {p:n?[12,5,18]:[10,4.2,13.5],t:[0,1.5,0]},
     {p:n?[13,9,19]:[11,7,15],t:[0,2.6,0]},
     {p:n?[2,8,22]:[1.5,6,16],t:[-7,1.6,0]},
@@ -889,7 +895,7 @@ function update(Tn,dt,time){
     const sp=ease(clamp((Tn-R.at)/0.5));R.stubs.forEach(st=>{st.visible=sp>0.01;st.scale.set(sp,0.9*sp,sp);});});
   // chapter
   let ci=0;CH.forEach((c,i)=>{if(Tn>=c.t)ci=i;});
-  if(ci!==chIdx){setCaption(ci);chIdx=ci;userCam=false;const v=view(ci);camGoal={p:v3(...v.p),t:v3(...v.t)};}
+  if(ci!==chIdx){setCaption(ci);chIdx=ci;userCam=false;const v=view(ci);camGoal={p:v3(...v.p),t:v3(...v.t)};fovGoal=v.f||40;}
   if(ci!==lastScrolled){lastScrolled=ci;const b=chapBtns[ci];const cx=chapsEl;if(cx.scrollWidth>cx.clientWidth)cx.scrollTo({left:Math.max(0,b.offsetLeft-cx.offsetLeft-8),behavior:reduce?'auto':'smooth'});}
   chapBtns.forEach((b,i)=>{b.classList.toggle('on',i===ci);const s=CH[i].t,e=i<CH.length-1?CH[i+1].t:END;b.lastChild.style.width=(clamp((Tn-s)/(e-s))*100)+'%';});
   xrayBtn.disabled=T<13;if(T<13&&xray){xray=false;xrayBtn.setAttribute('aria-pressed','false');}
@@ -916,7 +922,7 @@ function update(Tn,dt,time){
   spectrumX(Tn,time);drawTwin(Tn,T,time);if(T>30.2)tintCampus(time);twinPanel(dt,time);
 }
 
-function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(chIdx>=0&&!userCam){const v=view(chIdx);camGoal={p:v3(...v.p),t:v3(...v.t)};}}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(chIdx>=0&&!userCam){const v=view(chIdx);camGoal={p:v3(...v.p),t:v3(...v.t)};fovGoal=v.f||40;}}
 addEventListener('resize',resize);resize();
 {const v=view(0);camera.position.set(v.p[0]+3,v.p[1]+1,v.p[2]+4);controls.target.set(...v.t);}
 
@@ -925,6 +931,7 @@ function tick(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;time+=dt;
   if(playing){T+=dt;if(T>=END){T=END;playing=false;syncPlay();}}
   update(T,dt,time);
+  if(Math.abs(camera.fov-fovGoal)>0.02){camera.fov+=(fovGoal-camera.fov)*(reduce?1:0.04);camera.updateProjectionMatrix();}
   if(camGoal&&!userCam){const k=reduce?1:0.03;camera.position.lerp(camGoal.p,k);controls.target.lerp(camGoal.t,k);if(camera.position.distanceTo(camGoal.p)<0.05)camGoal=null;}
   controls.update();renderer.render(scene,camera);requestAnimationFrame(tick);
 }
