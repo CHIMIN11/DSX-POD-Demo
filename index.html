@@ -503,6 +503,27 @@ cp.add(new THREE.Mesh(new THREE.BoxGeometry(0.6,1.55,0.32),[cpBody,cpBody,cpBody
 [[-0.26,-0.1],[0.26,-0.1],[-0.26,0.1],[0.26,0.1]].forEach(([x,z])=>{const l=box(0.04,0.45,0.04,M.dark);l.position.set(x,-1.0,z);cp.add(l);});
 [-0.18,-0.06,0.06].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.7,8),M.dark);c.position.set(x,1.12,-0.05);cp.add(c);});
 cp.scale.x=0.78;cp.position.set(xm(1.66),B+0.45+0.775,-0.5);part(cp,6.2,7.1,v3(0,0,3));
+// easter egg: a green snack bag on the floor by the control panel, the Taiwanese engineers' charm for machines that keep running
+{const tx=tex(256,320,(g,w,h)=>{
+   const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#8fd14f');gr.addColorStop(1,'#5aa02c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+   g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=3;for(let i=-h;i<w;i+=26){g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke();}
+   g.fillStyle='#4c8a22';g.fillRect(0,0,w,18);g.fillRect(0,h-18,w,18);
+   g.fillStyle='rgba(0,0,0,.18)';for(let x=0;x<w;x+=6){g.fillRect(x,0,3,18);g.fillRect(x,h-18,3,18);}
+   g.fillStyle='#ffffff';g.beginPath();g.roundRect?g.roundRect(30,150,196,120,12):g.rect(30,150,196,120);g.fill();
+   g.strokeStyle='#9bd35f';g.lineWidth=4;g.setLineDash([6,5]);g.strokeRect(38,158,180,104);g.setLineDash([]);
+   [[52,176],[74,176],[96,176]].forEach(([x,y])=>{g.fillStyle='#8ccf3f';g.beginPath();g.arc(x,y,8,0,7);g.fill();});
+   g.fillStyle='#2f6b14';g.font='bold 30px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillText('一切順利',128,226);
+   g.font='15px "Noto Sans TC",sans-serif';g.fillText('機器乖乖不當機',128,252);
+   g.fillStyle='#ffffff';g.font='bold 38px "Noto Sans TC",sans-serif';g.fillText('綠色',128,92);
+   g.font='bold 18px "JetBrains Mono",monospace';g.fillText('UPTIME 100%',128,124);});
+ const bagM=new THREE.MeshStandardMaterial({map:tx,roughness:.35,metalness:.25});
+ const geo=new THREE.BoxGeometry(0.17,0.22,0.05,6,8,2),pos=geo.attributes.position;
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);const k=(1-Math.pow(y/0.11,2))*(1-Math.pow(x/0.085,4)*0.6);pos.setZ(i,z*Math.max(0.12,k));}
+ geo.computeVertexNormals();
+ const sideM=new THREE.MeshStandardMaterial({color:'#5aa02c',roughness:.4,metalness:.2});
+ const bag=new THREE.Mesh(geo,[sideM,sideM,sideM,sideM,bagM,bagM]);bag.castShadow=true;
+ bag.position.set(xm(1.9),B+0.118,0.05);bag.rotation.set(-0.22,0.35,0.03);
+ part(bag,9.6,10.3,v3(0,1.2,0));}
 // fire suppression, traced from the keynote close-up: twin agent cylinders with brass valve heads and gauges,
 // flexible discharge hoses into a manifold, riser with inline valve up to the overhead main, alarm panel with conduits
 const brass=new THREE.MeshStandardMaterial({color:'#c9a24a',metalness:.85,roughness:.3});
