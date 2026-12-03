@@ -391,16 +391,33 @@ const texPwrRack=texHi(256,512,(g,w,h)=>{frame(g,w,h);g.fillStyle='#121316';g.fi
   g.fillStyle='#9fd6ff';g.fillRect(150,140,46,20);
   for(let r=0;r<5;r++)for(let c=0;c<2;c++){const x=92+c*72,y=88+r*76+(c?0:0);g.fillStyle='#040405';g.beginPath();g.arc(x,y+(r>0?40:0),24,0,7);g.fill();
     g.strokeStyle='#2c2f35';g.lineWidth=2;g.stroke();g.strokeStyle='#1e2024';for(let k=0;k<4;k++){g.beginPath();g.moveTo(x,y+(r>0?40:0));g.lineTo(x+Math.cos(k*1.57+.4)*20,y+(r>0?40:0)+Math.sin(k*1.57+.4)*20);g.stroke();}}});
-const texSwitchgear=tex(256,512,(g,w,h)=>{g.fillStyle='#e6e8eb';g.fillRect(0,0,w,h);
-  [[8,8,240,496]].forEach(([x,y,ww,hh])=>{g.strokeStyle='#b5bac0';g.lineWidth=3;g.strokeRect(x,y,ww,hh);});
-  g.strokeStyle='#c4c8cd';g.lineWidth=2;g.beginPath();g.moveTo(128,8);g.lineTo(128,504);g.stroke();
-  for(let i=0;i<10;i++){g.fillStyle='#b9bec4';g.fillRect(30,40+i*9,70,4);g.fillRect(156,40+i*9,70,4);}
-  for(let i=0;i<10;i++){g.fillStyle='#b9bec4';g.fillRect(30,400+i*9,70,4);g.fillRect(156,400+i*9,70,4);}
-  g.fillStyle='#d93a2b';g.fillRect(150,200,40,22);g.fillStyle='#8e949b';g.fillRect(112,230,6,60);g.fillRect(138,230,6,60);
-  g.strokeStyle='#555a61';g.lineWidth=3;g.beginPath();g.moveTo(40,180);g.bezierCurveTo(20,260,60,300,30,380);g.stroke();});
-const texControl=tex(256,512,(g,w,h)=>{g.fillStyle='#2a2d33';g.fillRect(0,0,w,h);g.strokeStyle='#4a4f57';g.lineWidth=3;g.strokeRect(6,6,w-12,h-12);
-  g.fillStyle='#cfe7ff';g.fillRect(40,40,70,46);g.fillRect(146,40,70,46);g.fillStyle='#e9eef2';g.fillRect(40,110,176,30);
-  for(let r=0;r<5;r++)for(let c=0;c<4;c++){g.fillStyle=['#e8382f','#e9eef2','#7ccf22','#f2c23a'][(r*3+c)%4];g.beginPath();g.arc(56+c*48,180+r*60,10,0,7);g.fill();g.fillStyle='#d6dade';g.fillRect(46+c*48,198+r*60,20,6);}});
+// switchgear, traced from the keynote: light-grey cabinet, louver bands top and bottom, an open wiring window,
+// a metering door with gauges and a red warning label; louvered side panels facing the aisle
+function louvers(g,x,y,w,h,n){g.fillStyle='#b9bec4';g.fillRect(x,y,w,h);for(let i=0;i<n;i++){const yy=y+3+i*(h-6)/n;g.fillStyle='#8c9198';g.fillRect(x+3,yy,w-6,(h-6)/n*0.45);g.fillStyle='#eef0f2';g.fillRect(x+3,yy+(h-6)/n*0.45,w-6,1.5);}}
+function sgBase(g,w,h){const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#e8eaec');gr.addColorStop(1,'#d3d6da');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.strokeStyle='#a9aeb5';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);}
+const texSGFront=tex(256,660,(g,w,h)=>{sgBase(g,w,h);
+  louvers(g,16,16,224,56,9);louvers(g,16,h-72,224,56,9);
+  g.strokeStyle='#b3b8be';g.lineWidth=2;g.strokeRect(14,86,228,h-172);g.beginPath();g.moveTo(128,86);g.lineTo(128,h-86);g.stroke();
+  // wiring window
+  g.fillStyle='#14161a';g.fillRect(26,120,90,190);g.strokeStyle='#c6cacf';g.lineWidth=4;g.strokeRect(26,120,90,190);
+  for(let i=0;i<7;i++){g.strokeStyle=i%3?'#2c2f35':'#3d4148';g.lineWidth=3;g.beginPath();g.moveTo(40+i*10,124);g.bezierCurveTo(30+i*12,190,70+i*4,230,50+i*9,306);g.stroke();}
+  g.fillStyle='#8c9198';g.fillRect(30,300,82,6);
+  // metering door
+  g.fillStyle='#dfe2e5';g.fillRect(138,330,92,150);g.strokeStyle='#a9aeb5';g.strokeRect(138,330,92,150);
+  [[160,360],[206,360]].forEach(([x,y])=>{g.fillStyle='#f6f6f4';g.beginPath();g.arc(x,y,13,0,7);g.fill();g.strokeStyle='#666';g.lineWidth=1.5;g.stroke();g.beginPath();g.moveTo(x,y);g.lineTo(x+7,y-7);g.stroke();});
+  g.fillStyle='#c8211b';g.fillRect(148,394,72,26);g.fillStyle='#fff';g.font='bold 13px sans-serif';g.fillText('DANGER',154,412);
+  g.fillStyle='#e9ebed';g.fillRect(150,430,68,34);g.fillStyle='#8c9198';for(let i=0;i<4;i++)g.fillRect(154,434+i*8,58,3);
+  g.fillStyle='#9aa0a7';g.fillRect(118,250,6,60);g.fillRect(132,250,6,60);});
+const texSGSide=tex(512,660,(g,w,h)=>{sgBase(g,w,h);
+  [16,180,344].forEach(x=>{louvers(g,x,16,150,56,9);louvers(g,x,h-72,150,56,9);g.strokeStyle='#b3b8be';g.lineWidth=2;g.strokeRect(x,86,150,h-172);
+    g.fillStyle='#9aa0a7';g.fillRect(x+132,h/2-40,6,80);});
+  g.fillStyle='#c8211b';g.fillRect(200,140,60,20);});
+const texControl=tex(256,512,(g,w,h)=>{g.fillStyle='#a4aab1';g.fillRect(0,0,w,h);g.strokeStyle='#80868e';g.lineWidth=4;g.strokeRect(6,6,w-12,h-12);
+  [[34,30],[140,30]].forEach(([x,y])=>{g.fillStyle='#1d2228';g.fillRect(x,y,82,58);g.fillStyle='#bfe6ff';g.fillRect(x+6,y+8,70,40);g.fillStyle='#4aa3d8';g.fillRect(x+10,y+30,40,4);});
+  g.fillStyle='#e9eef2';g.fillRect(40,108,176,22);g.fillStyle='#c8211b';g.beginPath();g.arc(70,160,14,0,7);g.fill();g.fillStyle='#f2c23a';g.fillRect(96,150,30,20);
+  for(let r=0;r<5;r++)for(let c=0;c<4;c++){const x=52+c*48,y=208+r*56;g.fillStyle='#4a4f57';g.fillRect(x-14,y-14,28,28);
+    g.fillStyle=['#e8382f','#e9eef2','#7ccf22','#f2c23a'][(r*3+c)%4];g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle='#e8eaec';g.fillRect(x-12,y+18,24,6);}});
 const mk=(t,emi)=>new THREE.MeshStandardMaterial({map:t,roughness:.6,emissiveMap:emi?t:null,emissive:emi?'#ffffff':'#000000',emissiveIntensity:emi?.25:0});
 M.rackC=mk(texNVL,true);M.rackN=mk(texNetFull,true);
 const MAT={C:M.rackC,P:mk(texPwrRack,false),F:M.rackN,S:mk(texNetSw,true)};
@@ -438,15 +455,18 @@ const racks=[];let HERO=0,order=0;
   anim[anim.length-1].useN=true;order++;racks.push(r);
 }));
 // switchgear against left end wall
-const mSG=new THREE.MeshStandardMaterial({map:texSwitchgear,roughness:.5,metalness:.15});
-const sg=new THREE.Mesh(new THREE.BoxGeometry(0.75,2.5,2.1),[mSG,M.white,M.white,M.white,mSG,mSG]);
-sg.position.set(xm(0.42),B+1.26,0);part(sg,6,7,v3(-3,0,0));
+const mSGF=new THREE.MeshStandardMaterial({map:texSGFront,roughness:.5,metalness:.15}),mSGS=new THREE.MeshStandardMaterial({map:texSGSide,roughness:.5,metalness:.15});
+const mSGt=new THREE.MeshStandardMaterial({color:'#d9dcdf',roughness:.5,metalness:.15});
+const sg=new THREE.Mesh(new THREE.BoxGeometry(0.95,2.42,1.15),[mSGS,mSGt,mSGt,mSGt,mSGF,mSGt]);
+sg.position.set(xm(0.5),B+1.23,-0.47);
+{const cab=new THREE.Group();for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.42,8),new THREE.MeshStandardMaterial({color:'#2a2d33',roughness:.6}));c.position.set(-0.3+i*0.07,1.42,-0.2);sg.add(c);}}part(sg,6,7,v3(-3,0,0));
 // control panel on legs
 const cp=new THREE.Group();
-cp.add(new THREE.Mesh(new THREE.BoxGeometry(0.62,1.55,0.32),[M.dark,M.dark,M.dark,M.dark,new THREE.MeshStandardMaterial({map:texControl,roughness:.5}),M.dark]));
+const cpBody=new THREE.MeshStandardMaterial({color:'#8f959c',roughness:.45,metalness:.35});
+cp.add(new THREE.Mesh(new THREE.BoxGeometry(0.6,1.55,0.32),[cpBody,cpBody,cpBody,cpBody,new THREE.MeshStandardMaterial({map:texControl,roughness:.5}),cpBody]));
 [[-0.26,-0.1],[0.26,-0.1],[-0.26,0.1],[0.26,0.1]].forEach(([x,z])=>{const l=box(0.04,0.45,0.04,M.dark);l.position.set(x,-1.0,z);cp.add(l);});
 [-0.18,-0.06,0.06].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.7,8),M.dark);c.position.set(x,1.12,-0.05);cp.add(c);});
-cp.position.set(xm(1.3),B+0.45+0.775,-0.75);part(cp,6.2,7.1,v3(0,0,3));
+cp.position.set(xm(1.36),B+0.45+0.775,-0.75);part(cp,6.2,7.1,v3(0,0,3));
 // fire suppression, traced from the keynote close-up: twin agent cylinders with brass valve heads and gauges,
 // flexible discharge hoses into a manifold, riser with inline valve up to the overhead main, alarm panel with conduits
 const brass=new THREE.MeshStandardMaterial({color:'#c9a24a',metalness:.85,roughness:.3});
