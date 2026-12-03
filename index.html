@@ -57,6 +57,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 .tw-key i{width:8px;height:8px;border-radius:50%}
 .ctl.twin-btn[aria-pressed="true"]{border-color:#3ec5ff;color:#3ec5ff;background:rgba(62,197,255,.12)}
 .note{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font:11px var(--f-mono);color:var(--mute)}
+.note #note-src a{color:inherit;text-decoration:underline;text-decoration-color:var(--green);text-underline-offset:2px}
+.note #note-src a:hover{color:var(--green)}
 .note-end{display:flex;align-items:center;gap:14px;margin-left:auto}
 .threads{display:inline-flex;align-items:center;gap:5px;color:var(--fg);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font:600 11px var(--f-mono);background:rgba(16,19,23,.7);transition:border-color .2s,color .2s}
 .threads b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--fg);color:#050607;font:700 12px/1 var(--f-body)}
@@ -111,7 +113,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
     <button class="ctl" id="xray" aria-pressed="false" disabled>透視</button>
     <button class="ctl" id="lang" aria-label="Switch language">EN</button>
   </div>
-  <div class="note"><span id="note-src">數據取自 GTC 主題演講與 NVIDIA 新聞稿（2026/10/21）· 場景為概念示意</span><span class="note-end"><span class="hint" id="note-hint">拖曳旋轉 · 滾輪/雙指縮放</span><a class="threads" href="https://www.threads.com/@chimin_design" target="_blank" rel="noopener" aria-label="Threads @chimin_design"><b>@</b>chimin_design</a></span></div>
+  <div class="note"><span id="note-src"></span><span class="note-end"><span class="hint" id="note-hint">拖曳旋轉 · 滾輪/雙指縮放</span><a class="threads" href="https://www.threads.com/@chimin_design" target="_blank" rel="noopener" aria-label="Threads @chimin_design"><b>@</b>chimin_design</a></span></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -669,14 +671,14 @@ const chapBtns=[...chapsEl.children];let lastScrolled=-1;
 const playBtn=document.getElementById('play'),xrayBtn=document.getElementById('xray'),doorBtn=document.getElementById('doors');let doorsOpen=false;
 doorBtn.addEventListener('click',()=>{doorsOpen=!doorsOpen;doorBtn.setAttribute('aria-pressed',doorsOpen);doorBtn.textContent=doorsOpen?LG().close:LG().open;});
 // language: 中文 / English, remembered per viewer
-const UI={zh:{twin:'孿生',twT:'數位孿生',twSim:'模擬數值',twL:['冷卻液供水','冷卻液回水','最熱機櫃','運算負載'],twK:['供水','回水','電力'],open:'開門',close:'關門',xray:'透視',pause:'暫停',play:'播放',chaps:'章節',btn:'EN',src:'數據取自 GTC 主題演講與 NVIDIA 新聞稿（2026/10/21）· 場景為概念示意',hint:'拖曳旋轉 · 滾輪/雙指縮放'},
-  en:{twin:'Twin',twT:'Digital Twin',twSim:'SIMULATED',twL:['Coolant supply','Coolant return','Hottest rack','Compute load'],twK:['Supply','Return','Power'],open:'Open doors',close:'Close doors',xray:'X-ray',pause:'Pause',play:'Play',chaps:'Chapters',btn:'中文',src:'Figures from the GTC keynote and NVIDIA press release (2026-10-21) · Conceptual scene',hint:'Drag to orbit · Scroll / pinch to zoom'}};
+const UI={zh:{twin:'孿生',twT:'數位孿生',twSim:'模擬數值',twL:['冷卻液供水','冷卻液回水','最熱機櫃','運算負載'],twK:['供水','回水','電力'],open:'開門',close:'關門',xray:'透視',pause:'暫停',play:'播放',chaps:'章節',btn:'EN',src:'數據取自 GTC 主題演講、NVIDIA 新聞稿（2026/10/21）與 <a href="https://www.nvidia.com/zh-tw/data-center/products/dsx/pod/" target="_blank" rel="noopener">NVIDIA DSX POD 產品頁</a>（2026/12/01 更新）· 場景為概念示意',hint:'拖曳旋轉 · 滾輪/雙指縮放'},
+  en:{twin:'Twin',twT:'Digital Twin',twSim:'SIMULATED',twL:['Coolant supply','Coolant return','Hottest rack','Compute load'],twK:['Supply','Return','Power'],open:'Open doors',close:'Close doors',xray:'X-ray',pause:'Pause',play:'Play',chaps:'Chapters',btn:'中文',src:'Figures from the GTC keynote, NVIDIA press release (2026-10-21) and the <a href="https://www.nvidia.com/en-us/data-center/products/dsx/pod/" target="_blank" rel="noopener">NVIDIA DSX POD product page</a> (updated 2026-12-01) · Conceptual scene',hint:'Drag to orbit · Scroll / pinch to zoom'}};
 let lang='en';try{if(localStorage.getItem('dsx-lang2')==='zh')lang='zh';}catch(e){}
 const LG=()=>UI[lang];const txt=c=>lang==='en'?{...c,...c.en}:c;
 function applyLang(){const u=LG();document.documentElement.lang=lang==='en'?'en':'zh-Hant';
   document.getElementById('lang').textContent=u.btn;document.getElementById('xray').textContent=u.xray;document.getElementById('twin').textContent=u.twin;document.getElementById('tw-title').textContent=u.twT;document.getElementById('tw-simlbl').textContent=u.twSim;
   u.twL.forEach((t,i)=>document.getElementById('tw-l'+(i+1)).textContent=t);u.twK.forEach((t,i)=>document.getElementById('tw-k'+(i+1)).textContent=t);
-  doorBtn.textContent=doorsOpen?u.close:u.open;document.getElementById('note-src').textContent=u.src;document.getElementById('note-hint').textContent=u.hint;
+  doorBtn.textContent=doorsOpen?u.close:u.open;document.getElementById('note-src').innerHTML=u.src;document.getElementById('note-hint').textContent=u.hint;
   document.getElementById('chaps').setAttribute('aria-label',u.chaps);
   chapBtns.forEach((b,i)=>{b.querySelector('.ct').textContent=txt(CH[i]).title;});
   syncPlay();if(chIdx>=0)setCaption(chIdx);}
