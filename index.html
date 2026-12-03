@@ -434,7 +434,7 @@ const texSGSide=tex(512,660,(g,w,h)=>{
   for(let i=0;i<220;i++){g.fillStyle=`rgba(70,66,60,${Math.random()*0.05})`;g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*5,1+Math.random()*2);}});
 // control panel, traced from the keynote close-up: graphite cabinet split into module plates —
 // twin screens, meter + orange/red main isolator, two LCD dial meters, lamp rows, selectors, emergency stops
-const CPW=0.47,CPC=[52,128,204];
+const CPW=0.66,CPH=1.78,CPL=0.4,CPC=[52,128,204];
 const LAMPS=[ // [u, v, colour, lit]
   [34,228,'#e8382f',1],[52,228,'#2fd14a',1],[70,228,'#ff9a3a',1],[128,228,'#e8382f',1],
   [38,272,'#e8382f',1],[66,272,'#1e5a28',0],[114,272,'#ffb04a',1],[142,272,'#1e5a28',0],[190,272,'#4a1612',0],[218,272,'#39e85a',1],
@@ -443,8 +443,8 @@ const KNOBS=[[52,298],[128,298],[204,298],[204,362],[52,424],[128,424],[204,428]
 const DIALS=[[52,188],[128,188]];
 const ESTOPS=[[52,362],[128,362]];
 const texControl=tex(256,512,(g,w,h)=>{
-  g.fillStyle='#34373c';g.fillRect(0,0,w,h);g.strokeStyle='#1d1f22';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);
-  const plate=(x,y,ww,hh)=>{g.fillStyle='#45494f';g.fillRect(x,y,ww,hh);g.strokeStyle='#26282c';g.lineWidth=2;g.strokeRect(x,y,ww,hh);g.fillStyle='rgba(255,255,255,.05)';g.fillRect(x+2,y+2,ww-4,3);};
+  g.fillStyle='#5d6168';g.fillRect(0,0,w,h);g.strokeStyle='#3a3d42';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);
+  const plate=(x,y,ww,hh)=>{g.fillStyle='#6a6e75';g.fillRect(x,y,ww,hh);g.strokeStyle='#26282c';g.lineWidth=2;g.strokeRect(x,y,ww,hh);g.fillStyle='rgba(255,255,255,.05)';g.fillRect(x+2,y+2,ww-4,3);};
   plate(14,20,228,128);
   g.fillStyle='#1b1d20';g.fillRect(20,30,96,64);g.fillRect(136,36,102,64);
   g.fillStyle='#dfe6ec';g.fillRect(24,34,88,56);g.fillStyle='#b9d4ff';g.fillRect(140,40,94,56);
@@ -544,9 +544,9 @@ part(sg,6,7,v3(-3,0,0));
 
 // control panel on legs
 const cp=new THREE.Group();
-const cpBody=new THREE.MeshStandardMaterial({color:'#34373c',roughness:.45,metalness:.4});
-cp.add(new THREE.Mesh(new THREE.BoxGeometry(CPW,1.55,0.32),[cpBody,cpBody,cpBody,cpBody,new THREE.MeshStandardMaterial({map:texControl,roughness:.5,metalness:.25}),cpBody]));
-{const U=u=>(u/256-0.5)*CPW,V=v=>(0.5-v/512)*1.55,FZ=0.16;
+const cpBody=new THREE.MeshStandardMaterial({color:'#5d6168',roughness:.45,metalness:.4});
+cp.add(new THREE.Mesh(new THREE.BoxGeometry(CPW,CPH,0.32),[cpBody,cpBody,cpBody,cpBody,new THREE.MeshStandardMaterial({map:texControl,roughness:.5,metalness:.25}),cpBody]));
+{const U=u=>(u/256-0.5)*CPW,V=v=>(0.5-v/512)*CPH,FZ=0.16;
  const blackM=new THREE.MeshStandardMaterial({color:'#151618',metalness:.4,roughness:.35});
  const whiteM=new THREE.MeshStandardMaterial({color:'#e6e8ea',roughness:.4});
  const redM=new THREE.MeshStandardMaterial({color:'#c81d16',roughness:.3,emissive:'#300402',emissiveIntensity:.5});
@@ -564,10 +564,10 @@ cp.add(new THREE.Mesh(new THREE.BoxGeometry(CPW,1.55,0.32),[cpBody,cpBody,cpBody
  const iso=cyl(0.016,0.012,blackM);iso.position.set(U(128),V(122),FZ+0.006);cp.add(iso);
  const ih=box(0.016,0.05,0.018,redM);ih.position.set(U(128),V(122),FZ+0.018);ih.rotation.z=0.35;cp.add(ih);
  const latch=box(0.012,0.12,0.018,blackM);latch.position.set(U(12),V(276),FZ+0.009);cp.add(latch);
- const cap=box(CPW+0.02,0.025,0.34,cpBody);cap.position.y=0.79;cp.add(cap);}
-[[-0.2,-0.1],[0.2,-0.1],[-0.2,0.1],[0.2,0.1]].forEach(([x,z])=>{const l=box(0.04,0.45,0.04,M.dark);l.position.set(x,-1.0,z);cp.add(l);});
-[-0.18,-0.06,0.06].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.7,8),M.dark);c.position.set(x,1.12,-0.05);cp.add(c);});
-cp.position.set(xm(1.66),B+0.45+0.775,-0.5);part(cp,6.2,7.1,v3(0,0,3));
+ const cap=box(CPW+0.02,0.025,0.34,cpBody);cap.position.y=CPH/2+0.012;cp.add(cap);}
+[[-1,-0.1],[1,-0.1],[-1,0.1],[1,0.1]].forEach(([k,z])=>{const x=k*(CPW/2-0.04);const l=box(0.04,CPL,0.04,M.dark);l.position.set(x,-CPH/2-CPL/2,z);cp.add(l);});
+[-0.18,-0.06,0.06].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.7,8),M.dark);c.position.set(x,CPH/2+0.35,-0.05);cp.add(c);});
+cp.position.set(xm(1.6),B+CPL+CPH/2,-0.5);part(cp,6.2,7.1,v3(0,0,3));
 // easter egg: a green snack bag on top of the control panel, the Taiwanese engineers' charm for machines that keep running
 {const tx=tex(256,320,(g,w,h)=>{
    const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#8fd14f');gr.addColorStop(1,'#5aa02c');g.fillStyle=gr;g.fillRect(0,0,w,h);
@@ -588,7 +588,7 @@ cp.position.set(xm(1.66),B+0.45+0.775,-0.5);part(cp,6.2,7.1,v3(0,0,3));
  const sideM=new THREE.MeshStandardMaterial({color:'#5aa02c',roughness:.4,metalness:.2});
  const bag=new THREE.Mesh(geo,[sideM,sideM,sideM,sideM,bagM,bagM]);bag.castShadow=true;
  // on top of the control panel (panel top at B+0.45+1.55)
- bag.position.set(xm(1.66)+0.06,B+0.45+1.55+0.1,-0.42);bag.rotation.set(-0.3,0.25,0.02);
+ bag.position.set(xm(1.6)+0.12,B+CPL+CPH+0.1,-0.42);bag.rotation.set(-0.3,0.25,0.02);
  part(bag,9.6,10.3,v3(0,1.2,0));}
 // fire suppression, traced from the keynote close-up: twin agent cylinders with brass valve heads and gauges,
 // flexible discharge hoses into a manifold, riser with inline valve up to the overhead main, alarm panel with conduits
