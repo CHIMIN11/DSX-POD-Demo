@@ -249,6 +249,7 @@ const M={
   inner:shell(new THREE.MeshStandardMaterial({color:'#3a3d42',roughness:.8,metalness:.1})),
   frame:new THREE.MeshStandardMaterial({color:'#c8ccd1',roughness:.4,metalness:.5}),
   base:new THREE.MeshStandardMaterial({color:'#8d939b',roughness:.5,metalness:.6}),
+  baseRail:new THREE.MeshStandardMaterial({color:'#d6d9dd',roughness:.45,metalness:.25}),
   deck:new THREE.MeshStandardMaterial({color:'#111214',roughness:.6,metalness:.3}),
   dark:new THREE.MeshStandardMaterial({color:'#15171b',roughness:.45,metalness:.6}),
   red:new THREE.MeshStandardMaterial({color:'#a8100c',roughness:.3,metalness:.35,emissive:'#3a0402',emissiveIntensity:.5}),
@@ -284,7 +285,9 @@ const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
 // structure (ch1)
 [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{const p=new THREE.Group();const up=box(0.16,H*0.7,0.16,M.frame);up.position.y=H*0.65;const lo=box(0.162,H*0.3,0.162,M.postGreen);lo.position.y=H*0.15;p.add(up,lo);
   p.position.set(sx*(L/2-0.08),0,sz*(W/2-0.08));part(p,6.5,7.3,v3(0,4,0));
-  const c=box(0.22,0.18,0.22,M.base);c.position.set(sx*(L/2-0.08),H-0.05,sz*(W/2-0.08));part(c,6.5,7.3,v3(0,4,0));});
+  const c=box(0.2,0.16,0.2,M.baseRail);c.position.set(sx*(L/2-0.08),H-0.05,sz*(W/2-0.08));part(c,6.5,7.3,v3(0,4,0));
+  const cb=box(0.2,0.16,0.2,M.baseRail);cb.position.set(sx*(L/2-0.08),0.08,sz*(W/2-0.08));part(cb,6.45,7.0,v3(0,-1,0));
+  [[0.06,0.03],[0.03,0.06]].forEach(([a,b2])=>{const hole=box(b2>a?0.002:0.07,0.05,b2>a?0.07:0.002,M.dark);hole.position.set(sx*(L/2-0.08)+(b2>a?sx*0.1:0),0.08,sz*(W/2-0.08)+(b2>a?0:sz*0.1));part(hole,6.45,7.0,v3(0,-1,0));});});
 [-1,1].forEach(sz=>{const r=box(L,0.14,0.12,M.frame);r.position.set(0,H-0.07,sz*(W/2-0.06));part(r,6.6,7.4,v3(0,4,0));});
 [-1,1].forEach(sx=>{const e=new THREE.Mesh(new THREE.BoxGeometry(0.05,WH,W-0.3),(sx<0?[M.inner,M.end,M.white,M.white,M.white,M.white]:[M.end,M.inner,M.white,M.white,M.white,M.white]));e.position.set(sx*(L/2-0.04),B+WH/2,0);part(e,6.7,7.5,v3(sx*3,0,0));});
 
@@ -296,11 +299,13 @@ const xm=m=>-L/2+0.12+m;
 // segments sliding in from alternating sides (each carrying its rack-group floor plate), then the racks settle
 const segs=[];
 [[0,2.2],[2.2,5.2],[5.2,8.6],[8.6,L-0.24]].forEach(([m0,m1],i)=>{
-  const g=new THREE.Group(),len=m1-m0+(i===0||i===3?0.12:0)-0.02,cx=xm((m0+m1)/2)+(i===0?-0.06:i===3?0.06:0);
-  const fr=box(len,B,W,M.base);fr.position.y=B/2;g.add(fr);
-  [-1,1].forEach(s=>{const rail=box(len,0.05,0.06,M.frame);rail.position.set(0,B-0.025,s*(W/2-0.03));g.add(rail);});
-  [0.2,0.8].forEach(f=>{if(len<2.6&&f>0.5)return;const pk=box(0.42,B*0.55,W+0.004,M.dark);pk.position.set(-len/2+len*f,B*0.45,0);g.add(pk);});
-  const dk=box(len-0.06,0.02,W-0.2,M.deck);dk.position.y=B+0.01;g.add(dk);
+  const g=new THREE.Group(),len=m1-m0+(i===0||i===3?0.12:0)-0.004,cx=xm((m0+m1)/2)+(i===0?-0.06:i===3?0.06:0);
+  // ISO base frame: light bottom side rails, dark recessed floor, cross members underneath
+  [-1,1].forEach(s=>{const rail=box(len,B,0.11,M.baseRail);rail.position.set(0,B/2,s*(W/2-0.055));g.add(rail);
+    const lip=box(len,0.018,0.13,M.baseRail);lip.position.set(0,B+0.009,s*(W/2-0.065));g.add(lip);
+    const groove=box(len,0.012,0.004,M.dark);groove.position.set(0,B*0.62,s*(W/2+0.001));g.add(groove);});
+  for(let x=-len/2+0.25;x<len/2;x+=0.5){const cm=box(0.07,B*0.7,W-0.22,M.dark);cm.position.set(x,B*0.4,0);g.add(cm);}
+  const dk=box(len-0.02,0.03,W-0.22,M.deck);dk.position.y=B-0.005;g.add(dk);
   if(i>0){const n=4,w=n*RW+0.16;const pl=box(w,0.035,1.42,new THREE.MeshStandardMaterial({color:'#5d636b',metalness:.8,roughness:.4}));
     pl.position.set(xm(m0+(i===1?0.05:i===2?0.52:0.45)+n*RW/2)-cx,B+0.01,RZ+0.08);g.add(pl);
     const lip=box(w,0.012,0.04,M.frame);lip.position.set(pl.position.x,B+0.03,RZ+0.8);g.add(lip);}
