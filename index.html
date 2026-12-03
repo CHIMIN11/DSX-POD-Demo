@@ -507,7 +507,7 @@ cp.add(new THREE.Mesh(new THREE.BoxGeometry(0.6,1.55,0.32),[cpBody,cpBody,cpBody
 [[-0.26,-0.1],[0.26,-0.1],[-0.26,0.1],[0.26,0.1]].forEach(([x,z])=>{const l=box(0.04,0.45,0.04,M.dark);l.position.set(x,-1.0,z);cp.add(l);});
 [-0.18,-0.06,0.06].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.7,8),M.dark);c.position.set(x,1.12,-0.05);cp.add(c);});
 cp.scale.x=0.78;cp.position.set(xm(1.66),B+0.45+0.775,-0.5);part(cp,6.2,7.1,v3(0,0,3));
-// easter egg: a green snack bag on the floor by the control panel, the Taiwanese engineers' charm for machines that keep running
+// easter egg: a green snack bag on top of the control panel, the Taiwanese engineers' charm for machines that keep running
 {const tx=tex(256,320,(g,w,h)=>{
    const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#8fd14f');gr.addColorStop(1,'#5aa02c');g.fillStyle=gr;g.fillRect(0,0,w,h);
    g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=3;for(let i=-h;i<w;i+=26){g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke();}
@@ -526,7 +526,8 @@ cp.scale.x=0.78;cp.position.set(xm(1.66),B+0.45+0.775,-0.5);part(cp,6.2,7.1,v3(0
  geo.computeVertexNormals();
  const sideM=new THREE.MeshStandardMaterial({color:'#5aa02c',roughness:.4,metalness:.2});
  const bag=new THREE.Mesh(geo,[sideM,sideM,sideM,sideM,bagM,bagM]);bag.castShadow=true;
- bag.position.set(xm(1.9),B+0.118,0.05);bag.rotation.set(-0.22,0.35,0.03);
+ // on top of the control panel (panel top at B+0.45+1.55)
+ bag.position.set(xm(1.66)+0.06,B+0.45+1.55+0.1,-0.42);bag.rotation.set(-0.3,0.25,0.02);
  part(bag,9.6,10.3,v3(0,1.2,0));}
 // fire suppression, traced from the keynote close-up: twin agent cylinders with brass valve heads and gauges,
 // flexible discharge hoses into a manifold, riser with inline valve up to the overhead main, alarm panel with conduits
