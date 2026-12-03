@@ -270,8 +270,11 @@ const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
 // ---------- hero POD ----------
 const L=12.2,W=2.44,H=2.9,B=0.16,WH=H-B;
 // side facade: ribbed logo bay, then three pairs of hinged doors split by ribbed pilasters
-const FACADE=(()=>{const avail=L-0.32,rib0=2.75,strip=0.75,dw=(avail-rib0-2*strip)/6;
-  return [['R',rib0,1],['D',dw],['D',dw],['R',strip],['D',dw],['D',dw],['R',strip],['D',dw],['D',dw]];})();
+// side facade aligned to the rack line-up: one pair of doors in front of each rack group, ribbed bays over the
+// end-equipment zone, the two group gaps and the far end (positions in the same m-units as GROUPS)
+const FACADE=(()=>{const G=[[2.91,4],[5.90,4],[8.89,4]],RWf=0.62,x0=0.04,avail=L-0.32,out=[];let x=x0;
+  G.forEach(([m0,n],i)=>{out.push(['R',m0-x,i===0?1:0]);const w=n*RWf/2;out.push(['D',w],['D',w]);x=m0+n*RWf;});
+  out.push(['R',x0+avail-x]);return out;})();
 function segTex(t,w,logo){const pw=Math.round(w*170);return tex(pw,512,(g,cw,h)=>{t==='R'?ribSeg(g,0,cw,h,18):doorSeg(g,0,cw,h);if(logo)logoMark(g,0);});}
 function facadeTex(){const k=2048/L;return tex(2048,512,(g,cw,h)=>{g.fillStyle='#8f959d';g.fillRect(0,0,cw,h);let x=0.16*k;
   const top=h*0.03,hh=h*0.92;g.save();g.translate(0,top);
