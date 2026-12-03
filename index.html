@@ -481,18 +481,18 @@ const texSGEnd=tex(640,600,(g,w,h)=>{sgBase(g,w,h);
 const mSGE=new THREE.MeshStandardMaterial({map:photoTex(SG_END_PHOTO),roughness:.62,metalness:.08});
 
 // switchgear proportions measured from the keynote frame: ~2.1 m cabinet on a short stand, top ~2.4 m, clear of the roof services
-const SGH=2.08,SGS=0.16,SGD=W-0.5;
-const sg=new THREE.Mesh(new THREE.BoxGeometry(0.9,SGH,SGD),[mSGS,mSGE,mSGt,mSGt,mSGF,mSGt]);
-sg.position.set(-L/2+0.72,B+SGS+SGH/2,0);
+const SGH=2.08,SGS=0.16,SGD=W-0.5,SGX=0.55;  // SGX: front-face width, measured ~0.55 m from the keynote frame
+const sg=new THREE.Mesh(new THREE.BoxGeometry(SGX,SGH,SGD),[mSGS,mSGE,mSGt,mSGt,mSGF,mSGt]);
+sg.position.set(-L/2+0.27+SGX/2,B+SGS+SGH/2,0);
 {const D=SGD,top=SGH/2;
  const frameM=new THREE.MeshStandardMaterial({color:'#e9e7e2',roughness:.5,metalness:.15}),cblM=new THREE.MeshStandardMaterial({color:'#1d1f23',roughness:.55});
  const stand=new THREE.MeshStandardMaterial({color:'#2c2e32',roughness:.6,metalness:.3});
- const plinth=box(0.84,SGS,D-0.06,stand);plinth.position.y=-top-SGS/2;sg.add(plinth);
- [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{const f=box(0.08,0.03,0.08,stand);f.position.set(sx*0.38,-top-SGS+0.015,sz*(D/2-0.06));sg.add(f);});
- const cap=box(0.94,0.04,D+0.04,frameM);cap.position.y=top+0.02;sg.add(cap);
- [[-0.38,-D/2+0.08],[-0.38,D/2-0.08],[0.38,-D/2+0.08],[0.38,D/2-0.08]].forEach(([x,z])=>{const e=new THREE.Mesh(new THREE.TorusGeometry(0.03,0.008,6,12),frameM);e.position.set(x,top+0.07,z);sg.add(e);});
+ const plinth=box(SGX-0.06,SGS,D-0.06,stand);plinth.position.y=-top-SGS/2;sg.add(plinth);
+ [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{const f=box(0.08,0.03,0.08,stand);f.position.set(sx*(SGX/2-0.07),-top-SGS+0.015,sz*(D/2-0.06));sg.add(f);});
+ const cap=box(SGX+0.04,0.04,D+0.04,frameM);cap.position.y=top+0.02;sg.add(cap);
+ [[-1,-D/2+0.08],[-1,D/2-0.08],[1,-D/2+0.08],[1,D/2-0.08]].map(([k,z])=>[k*(SGX/2-0.08),z]).forEach(([x,z])=>{const e=new THREE.Mesh(new THREE.TorusGeometry(0.03,0.008,6,12),frameM);e.position.set(x,top+0.07,z);sg.add(e);});
  const tray=2.74-(B+SGS+SGH/2);
- for(let i=0;i<5;i++){const z=-0.62+i*0.07;const c=new THREE.CatmullRomCurve3([new THREE.Vector3(-0.28+i*0.02,top+0.03,z),new THREE.Vector3(-0.28+i*0.02,top+0.2,z),new THREE.Vector3(-0.05,tray+0.02,-0.72),new THREE.Vector3(0.55,tray,-0.78)]);
+ for(let i=0;i<5;i++){const z=-0.62+i*0.07;const c=new THREE.CatmullRomCurve3([new THREE.Vector3(-0.12+i*0.03,top+0.03,z),new THREE.Vector3(-0.12+i*0.03,top+0.2,z),new THREE.Vector3(-0.05,tray+0.02,-0.72),new THREE.Vector3(0.55,tray,-0.78)]);
    sg.add(new THREE.Mesh(new THREE.TubeGeometry(c,20,0.026,8,false),cblM));}}
 part(sg,6,7,v3(-3,0,0));
 
@@ -502,7 +502,7 @@ const cpBody=new THREE.MeshStandardMaterial({color:'#8f959c',roughness:.45,metal
 cp.add(new THREE.Mesh(new THREE.BoxGeometry(0.6,1.55,0.32),[cpBody,cpBody,cpBody,cpBody,new THREE.MeshStandardMaterial({map:texControl,roughness:.5}),cpBody]));
 [[-0.26,-0.1],[0.26,-0.1],[-0.26,0.1],[0.26,0.1]].forEach(([x,z])=>{const l=box(0.04,0.45,0.04,M.dark);l.position.set(x,-1.0,z);cp.add(l);});
 [-0.18,-0.06,0.06].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.7,8),M.dark);c.position.set(x,1.12,-0.05);cp.add(c);});
-cp.position.set(xm(1.62),B+0.45+0.775,-0.75);part(cp,6.2,7.1,v3(0,0,3));
+cp.scale.x=0.78;cp.position.set(xm(1.66),B+0.45+0.775,-0.5);part(cp,6.2,7.1,v3(0,0,3));
 // fire suppression, traced from the keynote close-up: twin agent cylinders with brass valve heads and gauges,
 // flexible discharge hoses into a manifold, riser with inline valve up to the overhead main, alarm panel with conduits
 const brass=new THREE.MeshStandardMaterial({color:'#c9a24a',metalness:.85,roughness:.3});
@@ -873,7 +873,7 @@ function view(i){
   return [
     {p:n?[2.3,2.4,5.6]:[2.0,2.0,4.4],t:[racks[HERO].position.x,1.3,-0.4]},
     {p:n?[4,3,17]:[3.6,2.6,12.5],t:[0.9,1.1,-0.5]},
-    {p:n?[-20,2.1,30]:[-10,1.65,14],t:n?[-0.4,1.3,0]:[-1,1.4,-0.3],f:n?42:25},
+    {p:n?[-24,2.1,27]:[-13,1.7,13],t:n?[-0.4,1.3,0]:[-1.3,1.4,-0.3],f:n?40:21},
     {p:n?[12,5,18]:[10,4.2,13.5],t:[0,1.5,0]},
     {p:n?[13,9,19]:[11,7,15],t:[0,2.6,0]},
     {p:n?[2,8,22]:[1.5,6,16],t:[-7,1.6,0]},
