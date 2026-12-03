@@ -246,7 +246,7 @@ function shell(m){m.transparent=true;shellMats.push(m);return m;}
 const M={
   white:shell(new THREE.MeshStandardMaterial({color:'#e9ebee',roughness:.55,metalness:.15})),
   postGreen:new THREE.MeshStandardMaterial({color:'#6fbf1c',roughness:.5,metalness:.2}),
-  inner:shell(new THREE.MeshStandardMaterial({color:'#3a3d42',roughness:.8,metalness:.1})),
+  inner:shell(new THREE.MeshStandardMaterial({color:'#1b1d21',roughness:.8,metalness:.1})),
   frame:new THREE.MeshStandardMaterial({color:'#c8ccd1',roughness:.4,metalness:.5}),
   base:new THREE.MeshStandardMaterial({color:'#8d939b',roughness:.5,metalness:.6}),
   baseRail:new THREE.MeshStandardMaterial({color:'#d6d9dd',roughness:.45,metalness:.25}),
@@ -491,28 +491,32 @@ const fs=new THREE.Group();
   const rim=new THREE.Mesh(new THREE.TorusGeometry(0.032,0.006,6,18),brass);rim.position.set(dx,1.42,0.081);fs.add(rim);
   const lab=new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.24),labMat);lab.position.set(dx,0.68,0.152);fs.add(lab);
   // flexible discharge hose up to the manifold
-  const crv=new THREE.CatmullRomCurve3([new THREE.Vector3(dx,1.48,0),new THREE.Vector3(dx,1.56,0.03),new THREE.Vector3(dx*0.6,1.62,0.02),new THREE.Vector3(dx*0.35,1.66,0)]);
+  const crv=new THREE.CatmullRomCurve3([new THREE.Vector3(dx,1.48,0),new THREE.Vector3(dx,1.6,0.04),new THREE.Vector3(dx,1.72,0.02),new THREE.Vector3(dx,1.8,0)]);
   fs.add(new THREE.Mesh(new THREE.TubeGeometry(crv,16,0.018,8,false),blk));});
-// manifold, riser with inline valve and pressure switch, elbow back to the main
-const man=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.24,10),M.red);man.rotation.z=Math.PI/2;man.position.y=1.66;fs.add(man);
-[-0.12,0.12].forEach(x=>{const cap=new THREE.Mesh(new THREE.SphereGeometry(0.034,10,8),M.red);cap.position.set(x,1.66,0);fs.add(cap);});
-const tee=box(0.08,0.08,0.08,M.red);tee.position.y=1.66;fs.add(tee);
-const riser=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.96,10),M.red);riser.position.y=2.14;fs.add(riser);
-const iv=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.08,12),brass);iv.position.y=1.86;fs.add(iv);
-const wheel=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.008,6,16),M.red);wheel.position.set(0,1.86,0.07);fs.add(wheel);
-const ps=box(0.07,0.1,0.06,new THREE.MeshStandardMaterial({color:'#e9ebee',roughness:.5}));ps.position.set(0.07,2.0,0);fs.add(ps);
-const elbow=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.17,10),M.red);elbow.rotation.x=Math.PI/2;elbow.position.set(0,2.62,-0.075);fs.add(elbow);
-const ec=new THREE.Mesh(new THREE.SphereGeometry(0.04,10,8),M.red);ec.position.set(0,2.62,0);fs.add(ec);
-fs.position.set(xm(1.9),B,-0.2);part(fs,8.4,9.3,v3(0,3,0));
+// manifold across the cylinder heads, valves on each drop, riser on the right up to the overhead main
+const man=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.62,12),M.red);man.rotation.z=Math.PI/2;man.position.set(0.06,1.82,0);fs.add(man);
+[-0.18,0.18].forEach(dx=>{const v=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.07,12),brass);v.position.set(dx,1.82,0);v.rotation.z=Math.PI/2;fs.add(v);
+  const t=box(0.07,0.07,0.07,M.red);t.position.set(dx,1.82,0);fs.add(t);});
+[-0.27,0.42].forEach(x=>{const cap=box(0.05,0.09,0.09,M.red);cap.position.set(x,1.82,0);fs.add(cap);});
+const branch=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.026,0.2,10),M.red);branch.rotation.x=Math.PI/2;branch.position.set(0.37,1.82,0.1);fs.add(branch);
+const bv=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.06,12),brass);bv.rotation.x=Math.PI/2;bv.position.set(0.37,1.82,0.2);fs.add(bv);
+const RX=0.37;
+const riser=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,1.62,12),M.red);riser.position.set(RX,1.84-0.0,0);fs.add(riser);
+const rfoot=box(0.09,0.06,0.09,M.red);rfoot.position.set(RX,1.04,0);fs.add(rfoot);
+const iv=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.09,14),brass);iv.position.set(RX,2.12,0);fs.add(iv);
+const wheel=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.009,6,16),M.red);wheel.position.set(RX,2.12,0.08);fs.add(wheel);
+const ps=box(0.07,0.1,0.06,new THREE.MeshStandardMaterial({color:'#e9ebee',roughness:.5}));ps.position.set(RX+0.08,2.3,0);fs.add(ps);
+const tee=box(0.1,0.1,0.1,M.red);tee.position.set(RX,2.66-B,0);fs.add(tee);
+fs.position.set(xm(1.8),B,-0.35);part(fs,8.4,9.3,v3(0,3,0));
 // alarm / release panel on the back wall, with red conduits up the wall and across to the cylinders
-const alarm=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.42,0.1),[M.red,M.red,M.red,M.red,new THREE.MeshStandardMaterial({map:texAlarm,roughness:.5}),M.red]);
-alarm.position.set(xm(1.95)+0.32,1.95,-1.12);part(alarm,8.5,9.3,v3(0,0,-1));
-const cond=(pts,r)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),false,'catmullrom',0.05);return new THREE.Mesh(new THREE.TubeGeometry(c,24,r||0.013,6,false),M.red);};
-const ax=xm(1.95)+0.32;
-[cond([[ax-0.1,2.16,-1.12],[ax-0.1,2.5,-1.12],[ax-0.1,2.62,-1.05],[ax-0.4,2.62,-1.05]]),
- cond([[ax+0.1,2.16,-1.12],[ax+0.1,2.66,-1.12],[ax+0.1,2.7,-0.9]]),
- cond([[ax-0.17,1.85,-1.1],[ax-0.32,1.85,-1.1],[ax-0.36,1.7,-0.7],[ax-0.32,1.62,-0.25]])]
+const alarm=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.52,0.12),[M.red,M.red,M.red,M.red,new THREE.MeshStandardMaterial({map:texAlarm,roughness:.5}),M.red]);
+const ax=xm(1.86),ay=2.0,az=-1.1;alarm.position.set(ax,ay,az);part(alarm,8.5,9.3,v3(0,0,-1));
+const cond=(pts,r,m)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),false,'catmullrom',0.02);return new THREE.Mesh(new THREE.TubeGeometry(c,40,r||0.016,8,false),m||M.red);};
+[cond([[ax-0.12,ay+0.26,az],[ax-0.12,ay+0.5,az],[ax-0.18,ay+0.56,az],[ax-0.62,ay+0.56,az],[ax-0.68,ay+0.5,az],[ax-0.68,ay-0.1,az]]),
+ cond([[ax+0.12,ay+0.26,az],[ax+0.12,2.5,az],[ax+0.18,2.62,az],[ax+0.7,2.62,az]]),
+ cond([[ax+0.21,ay-0.12,az+0.02],[ax+0.45,ay-0.2,az+0.1],[ax+0.4,1.62,-0.55],[ax+0.36,1.6,-0.4]],0.009,blk)]
  .forEach(c=>part(c,8.6,9.4,v3(0,0,-1)));
+const cbox=box(0.12,0.12,0.06,M.red);cbox.position.set(ax-0.68,ay-0.16,az);part(cbox,8.6,9.4,v3(0,0,-1));
 // overhead, traced from the keynote cutaway: red suppression main with a sprinkler drop over every rack,
 // two thick silver-grey coolant mains with flanges and clamp hangers, ladder trays carrying the Spectrum-X cable runs
 function pipeX(len,r,y,z,m){const p=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,18),m||M.red);p.rotation.z=Math.PI/2;p.position.set(0,y,z);return p;}
@@ -520,13 +524,12 @@ const steel=new THREE.MeshStandardMaterial({color:'#9aa1a9',metalness:.85,roughn
 const steelDark=new THREE.MeshStandardMaterial({color:'#5d636b',metalness:.8,roughness:.4});
 const rackXs=racks.map(r=>r.position.x),cabledXs=racks.filter(r=>r.userData.rack.kind!=='P').map(r=>r.position.x);
 // red fire-suppression main + a drop and sprinkler head above each rack
-const mainLen=xm(11.75)-xm(1.9),mainX=(xm(11.75)+xm(1.9))/2;
+const mainLen=xm(11.75)-xm(1.1),mainX=(xm(11.75)+xm(1.1))/2;
 const rp=pipeX(mainLen,0.045,2.66,-0.35);rp.position.x=mainX;part(rp,8.8,9.8,v3(0,2,0));
 rackXs.forEach((x,i)=>{const g=new THREE.Group();
   const d=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.1,8),M.red);d.position.y=-0.05;g.add(d);
   const hd=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.02,0.035,10),M.base);hd.position.y=-0.115;g.add(hd);
   g.position.set(x,2.66,-0.35);part(g,9.2+i*0.02,9.9+i*0.02,v3(0,2,0));});
-[-0.1,0.06].forEach(dx=>{const v=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.9,8),M.red);v.position.set(xm(1.6)+dx,2.15,-0.85);part(v,8.9,9.8,v3(0,2,0));});
 // coolant mains: supply + return, flanged every 1.6 m, clamped to the roof rails
 const CL=L-1.0,CX=0.2;
 [[-0.16,0.075],[0.2,0.085]].forEach(([z,r],k)=>{
@@ -558,7 +561,7 @@ for(let i=0;i<4;i++){const f=box(0.08,0.12,0.08,M.base);f.position.set(-0.6+i*0.
 {const g=new THREE.Group();[[-0.38,-0.2],[0.38,-0.2],[-0.38,0.2],[0.38,0.2]].forEach(([x,z])=>{const p=box(0.03,1.25,0.03,M.dark);p.position.set(x,0.625,z);g.add(p);});
  [0.45,0.95].forEach(y=>{[-0.2,0.2].forEach(z=>{const s=box(0.79,0.03,0.03,M.dark);s.position.set(0,y,z);g.add(s);});[-0.38,0.38].forEach(x=>{const s=box(0.03,0.03,0.43,M.dark);s.position.set(x,y,0);g.add(s);});});
  const base=box(0.82,0.04,0.46,M.dark);base.position.y=0.02;g.add(base);
- g.position.set(xm(1.9),B,-0.2);part(g,8.3,9.2,v3(0,3,0));}
+ g.position.set(xm(1.8),B,-0.35);part(g,8.3,9.2,v3(0,3,0));}
 
 // shell close-up (ch2)
 const roof=new THREE.Mesh(new THREE.BoxGeometry(L-0.1,0.06,W-0.1),[M.white,M.white,M.white,M.inner,M.white,M.white]);roof.position.y=H+0.0;part(roof,12,13,v3(0,4,0));
