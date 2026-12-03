@@ -125,7 +125,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CH=[
  {t:0, eye:'Vera Rubin NVL72', title:'一座機櫃，一台電腦', stat:['每種工作負載','每個模型'], body:'NVL72 機櫃級系統：以 NVLink 把整櫃 GPU 串成單一運算體。', en:{title:'One Rack, One Computer', stat:['Every workload','Every model'], body:'The NVL72 rack-scale system: NVLink joins every GPU in the rack into a single machine.'}},
  {t:5, eye:'Rack Line-Up', title:'機櫃組合，完成佈線', stat:['3 組機櫃','運算 · 電源 · 網路'], body:'先把未接線的 NVL72 運算櫃、電源櫃與網路櫃排成三組，再完成機櫃間的金色線纜。', en:{title:'Line Up the Racks, Then Cable', stat:['3 rack groups','Compute · Power · Network'], body:'Uncabled NVL72 compute, power and network racks are lined up in three groups, then the gold rack-to-rack cabling goes in.'}},
- {t:11,eye:'Vera Rubin NVL72 DSX POD', title:'整櫃整合進貨櫃', stat:['25 exaFLOPS AI','17 km 網路線材'], body:'運算機櫃、網路、配電、消防與液冷管線，在工廠內一次整合。', en:{title:'Integrated Into the Container', stat:['25 exaFLOPS of AI','17 km of networking cable'], body:'Compute racks, networking, power distribution, fire suppression and liquid-cooling piping are integrated in the factory in one pass.'}},
+ {t:11,eye:'Vera Rubin NVL72 DSX POD', title:'整櫃整合進貨櫃', stat:['25 exaFLOPS AI','10.5 英里網路線材'], body:'運算機櫃、網路、配電、消防與液冷管線，在工廠內一次整合，機櫃之間以超過 10 英里的 Spectrum-X 線纜互連。', en:{title:'Integrated Into the Container', stat:['25 exaFLOPS of AI','10.5 miles of networking cable'], body:'Compute racks, networking, power distribution, fire suppression and liquid-cooling piping are integrated in the factory in one pass, connected with over 10 miles of Spectrum-X cables.'}},
  {t:18,eye:'Factory-Built · Pre-Tested', title:'封櫃，整台出貨', stat:['28,500 kg','1,000 萬個元件'], body:'機櫃間佈線、配電、液冷與管線都在工廠完成，並在運送前做功能驗證。', en:{title:'Sealed and Shipped Whole', stat:['28,500 kg','10 million components'], body:'Rack-to-rack cabling, power, liquid cooling and piping are completed in the factory and functionally validated before transport.'}},
  {t:24,eye:'DSX POD Dry Coolers', title:'乾式冷卻器', stat:['零耗水'], body:'冷卻模組直接疊在 POD 上方，以風扇散熱，不消耗水資源。', en:{title:'Dry Coolers', stat:['Zero water consumption'], body:'The cooling module stacks directly on top of the POD and rejects heat with fans, using no water.'}},
  {t:30,eye:'800 VDC Power Center', title:'800 VDC 電力中心', stat:['供電更多','銅材減少 45%','DSX MaxLPS'], body:'<b>最大化電力的有效運用</b>　運用 <a href="https://www.nvidia.com/en-us/data-center/technologies/800-vdc-architecture/?ncid=so-link-106562" target="_blank" rel="noopener">800 VDC</a> 架構與 <a href="https://www.nvidia.com/en-us/data-center/products/dsx/maxlps/?ncid=so-link-106562" target="_blank" rel="noopener">NVIDIA DSX MaxLPS</a>，進行政策導向的電力控制、動態工作負載協調及高擬真遙測，在既定電力限制內將輸送量最大化。', en:{title:'800 VDC Power Center', stat:['More power','45% less copper','DSX MaxLPS'], body:'<b>Maximize power efficiency.</b> The <a href="https://www.nvidia.com/en-us/data-center/technologies/800-vdc-architecture/?ncid=so-link-106562" target="_blank" rel="noopener">800 VDC</a> architecture and <a href="https://www.nvidia.com/en-us/data-center/products/dsx/maxlps/?ncid=so-link-106562" target="_blank" rel="noopener">NVIDIA DSX MaxLPS</a> deliver policy-driven power control, dynamic workload orchestration and high-fidelity telemetry, maximizing throughput within a fixed power budget.'}},
@@ -249,7 +249,7 @@ const M={
   inner:shell(new THREE.MeshStandardMaterial({color:'#3a3d42',roughness:.8,metalness:.1})),
   frame:new THREE.MeshStandardMaterial({color:'#c8ccd1',roughness:.4,metalness:.5}),
   base:new THREE.MeshStandardMaterial({color:'#8d939b',roughness:.5,metalness:.6}),
-  deck:new THREE.MeshStandardMaterial({color:'#2a2c30',roughness:.85}),
+  deck:new THREE.MeshStandardMaterial({color:'#111214',roughness:.6,metalness:.3}),
   dark:new THREE.MeshStandardMaterial({color:'#15171b',roughness:.45,metalness:.6}),
   red:new THREE.MeshStandardMaterial({color:'#d22a22',roughness:.35,metalness:.3,emissive:'#5a0905',emissiveIntensity:.6}),
   panel:shell(new THREE.MeshStandardMaterial({map:texPanel,roughness:.55,metalness:.1})),
@@ -442,19 +442,56 @@ const man=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.42,8),M.red);man
 const riser=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.92,10),M.red);riser.position.y=2.06;fs.add(riser);
 fs.position.set(xm(1.9),B,-0.2);part(fs,8.4,9.3,v3(0,3,0));
 const alarm=box(0.32,0.38,0.12,M.red);alarm.position.set(xm(1.95),1.95,-1.1);part(alarm,8.5,9.3,v3(0,0,-1));
-// overhead: red suppression main + dark cable trays and conduits hung from the top rails
-function pipeX(len,r,y,z,m){const p=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,14),m||M.red);p.rotation.z=Math.PI/2;p.position.set(0,y,z);return p;}
+// overhead, traced from the keynote cutaway: red suppression main with a sprinkler drop over every rack,
+// two thick silver-grey coolant mains with flanges and clamp hangers, ladder trays carrying the Spectrum-X cable runs
+function pipeX(len,r,y,z,m){const p=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,18),m||M.red);p.rotation.z=Math.PI/2;p.position.set(0,y,z);return p;}
+const steel=new THREE.MeshStandardMaterial({color:'#9aa1a9',metalness:.85,roughness:.32});
+const steelDark=new THREE.MeshStandardMaterial({color:'#5d636b',metalness:.8,roughness:.4});
+const rackXs=racks.map(r=>r.position.x),cabledXs=racks.filter(r=>r.userData.rack.kind!=='P').map(r=>r.position.x);
+// red fire-suppression main + a drop and sprinkler head above each rack
 const mainLen=xm(11.75)-xm(1.9),mainX=(xm(11.75)+xm(1.9))/2;
-const rp=pipeX(mainLen,0.045,2.68,-0.35);rp.position.x=mainX;part(rp,8.8,9.8,v3(0,2,0));
-const trayC=box(L-0.8,0.08,0.45,M.dark);trayC.position.set(0.15,2.78,-0.75);part(trayC,8.6,9.6,v3(0,2,0));
-const bp=pipeX(L-1.0,0.05,2.78,-0.2,M.dark);bp.position.x=0.2;part(bp,8.7,9.7,v3(0,2,0));
-const bp2=pipeX(L-1.0,0.06,2.8,0.15,M.dark);bp2.position.x=0.2;part(bp2,8.75,9.75,v3(0,2,0));
-const trayF=box(L-1.2,0.06,0.35,M.dark);trayF.position.set(0.3,2.72,0.55);part(trayF,8.8,9.8,v3(0,2,0));
-for(let i=0;i<13;i++){const x=-5.2+i*0.9;[-0.75,0.55].forEach(z=>{const rod=box(0.018,0.14,0.018,M.dark);rod.position.set(x,2.82,z);part(rod,9.0,9.8,v3(0,2,0));});}
-for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,0.85,8),M.red);b.rotation.x=Math.PI/2;b.position.set(xm(3.4+i*1.9),2.68,-0.75);part(b,9.1,9.9,v3(0,2,0));}
-for(let i=0;i<4;i++){const f=box(0.08,0.12,0.08,M.base);f.position.set(-0.6+i*0.25,2.74,-0.25);part(f,9.2,9.9,v3(0,2,0));}
-for(let i=0;i<6;i++){const d=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.18,8),M.red);d.position.set(xm(3+i*1.7),2.58,-0.35);part(d,9.2,9.9,v3(0,2,0));}
+const rp=pipeX(mainLen,0.045,2.66,-0.35);rp.position.x=mainX;part(rp,8.8,9.8,v3(0,2,0));
+rackXs.forEach((x,i)=>{const g=new THREE.Group();
+  const d=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.1,8),M.red);d.position.y=-0.05;g.add(d);
+  const hd=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.02,0.035,10),M.base);hd.position.y=-0.115;g.add(hd);
+  g.position.set(x,2.66,-0.35);part(g,9.2+i*0.02,9.9+i*0.02,v3(0,2,0));});
 [-0.1,0.06].forEach(dx=>{const v=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.9,8),M.red);v.position.set(xm(1.6)+dx,2.15,-0.85);part(v,8.9,9.8,v3(0,2,0));});
+// coolant mains: supply + return, flanged every 1.6 m, clamped to the roof rails
+const CL=L-1.0,CX=0.2;
+[[-0.16,0.075],[0.2,0.085]].forEach(([z,r],k)=>{
+  const p=pipeX(CL,r,2.79,z,steel);p.position.x=CX;part(p,8.7+k*0.05,9.7+k*0.05,v3(0,2,0));
+  for(let x=CX-CL/2+0.3;x<CX+CL/2-0.2;x+=1.6){
+    const fl=new THREE.Mesh(new THREE.CylinderGeometry(r+0.022,r+0.022,0.04,18),steelDark);fl.rotation.z=Math.PI/2;fl.position.set(x,2.79,z);part(fl,9.0,9.8,v3(0,2,0));
+    const cl=box(0.05,0.1,r*2+0.05,steelDark);cl.position.set(x+0.5,2.86,z);part(cl,9.0,9.8,v3(0,2,0));}
+});
+// rack drops from the mains (liquid-cooled racks only)
+cabledXs.forEach((x,i)=>[[-0.16,-0.08],[0.2,0.08]].forEach(([z,dx])=>{
+  const h=2.79-(RY+RH/2);const d=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,h,8),steelDark);d.position.set(x+dx,(2.79+RY+RH/2)/2,z<0?-0.16:0.02);
+  part(d,9.25+i*0.02,9.95+i*0.02,v3(0,2,0));}));
+// ladder trays: side rails + rungs, hanger rods to the roof rails
+function ladder(len,wid,y,z,x0){const g=new THREE.Group();
+  [-1,1].forEach(s=>{const r=box(len,0.07,0.02,M.dark);r.position.z=s*wid/2;g.add(r);});
+  for(let x=-len/2+0.15;x<len/2;x+=0.3){const rung=box(0.03,0.015,wid,M.dark);rung.position.set(x,-0.03,0);g.add(rung);}
+  for(let x=-len/2+0.4;x<len/2;x+=0.9){[-1,1].forEach(s=>{const rod=box(0.014,0.16,0.014,steelDark);rod.position.set(x,0.1,s*(wid/2+0.01));g.add(rod);});}
+  g.position.set(x0,y,z);return g;}
+part(ladder(L-0.8,0.42,2.74,-0.78,0.15),8.6,9.6,v3(0,2,0));
+part(ladder(L-1.2,0.3,2.7,0.62,0.3),8.8,9.8,v3(0,2,0));
+// Spectrum-X cable runs: gold bundles laid in the back tray, a drop into every cabled rack
+const spxMat=new THREE.MeshStandardMaterial({map:texStrand,color:'#ffffff',roughness:.65,metalness:.05,emissive:'#2a1f04',emissiveIntensity:.5});
+[-0.12,0,0.12].forEach((dz,k)=>{const b=pipeX(L-1.0,0.045,2.76,-0.78+dz,spxMat);b.position.x=0.15;b.scale.set(1,1,1);part(b,10.1+k*0.08,10.8+k*0.08,v3(0,1.5,0));});
+cabledXs.forEach((x,i)=>{const h=2.74-(RY+RH/2)+0.02;const d=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,h,10),spxMat);d.position.set(x,(2.74+RY+RH/2)/2,-0.78);
+  part(d,10.3+i*0.05,10.9+i*0.05,v3(0,1.2,0));});
+// conduits and fittings near the switchgear
+for(let i=0;i<4;i++){const f=box(0.08,0.12,0.08,M.base);f.position.set(-0.6+i*0.25,2.72,-0.03);part(f,9.2,9.9,v3(0,2,0));}
+// segmented floor plates under each rack group
+[[2.25,4],[5.72,4],[9.05,4]].forEach(([m0,n],gi)=>{const w=n*RW+0.16;const pl=box(w,0.035,1.42,steelDark);
+  pl.position.set(xm(m0+n*RW/2),B+0.01,RZ+0.08);part(pl,5.1+gi*0.12,6.0+gi*0.12,v3(0,-1.2,0));
+  const lip=box(w,0.012,0.04,M.frame);lip.position.set(xm(m0+n*RW/2),B+0.03,RZ+0.8);part(lip,5.1+gi*0.12,6.0+gi*0.12,v3(0,-1.2,0));});
+// support frame around the twin cylinders
+{const g=new THREE.Group();[[-0.38,-0.2],[0.38,-0.2],[-0.38,0.2],[0.38,0.2]].forEach(([x,z])=>{const p=box(0.03,1.25,0.03,M.dark);p.position.set(x,0.625,z);g.add(p);});
+ [0.45,0.95].forEach(y=>{[-0.2,0.2].forEach(z=>{const s=box(0.79,0.03,0.03,M.dark);s.position.set(0,y,z);g.add(s);});[-0.38,0.38].forEach(x=>{const s=box(0.03,0.03,0.43,M.dark);s.position.set(x,y,0);g.add(s);});});
+ const base=box(0.82,0.04,0.46,M.dark);base.position.y=0.02;g.add(base);
+ g.position.set(xm(1.9),B,-0.2);part(g,8.3,9.2,v3(0,3,0));}
 
 // shell close-up (ch2)
 const roof=new THREE.Mesh(new THREE.BoxGeometry(L-0.1,0.06,W-0.1),[M.white,M.white,M.white,M.inner,M.white,M.white]);roof.position.y=H+0.0;part(roof,12,13,v3(0,4,0));
@@ -617,7 +654,7 @@ racks.forEach((r,i)=>{const R=r.userData.rack;R.heat0=R.kind==='C'?0.74+Math.ran
   const s=new THREE.Mesh(new THREE.BoxGeometry(RW+0.03,RH+0.03,1.24),m);s.visible=false;r.add(s);R.shell=s;});
 // glowing supply / return pipes over the existing dark lines
 const tube=(r,y,z,c)=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L-1.0,14),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));t.rotation.z=Math.PI/2;t.position.set(0.2,y,z);t.visible=false;hero.add(t);return t;};
-const supTube=tube(0.065,2.78,-0.2,'#3ec5ff'),retTube=tube(0.075,2.8,0.15,'#ff5a3d'),pwrTube=tube(0.05,2.83,-0.75,'#b6ff5c');pwrTube.scale.y=(L-1.4)/(L-1.0);
+const supTube=tube(0.09,2.79,-0.16,'#3ec5ff'),retTube=tube(0.1,2.79,0.2,'#ff5a3d'),pwrTube=tube(0.05,2.72,0.62,'#b6ff5c');pwrTube.scale.y=(L-1.4)/(L-1.0);
 // particle pools
 const dotGeo=new THREE.SphereGeometry(0.05,8,6);
 const twPool=(c,n)=>{const m=new THREE.InstancedMesh(dotGeo,new THREE.MeshBasicMaterial({color:c}),n);m.visible=false;m.frustumCulled=false;hero.add(m);return m;};
@@ -633,15 +670,15 @@ function drawTwin(Tn,T,time){
   if(!vis)return;
   let c=0,h=0,p=0;const put=(mesh,idx,x,y,z,s=1)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(s);dummy.updateMatrix();mesh.setMatrixAt(idx,dummy.matrix);};
   const pipes=T>=9.8,x0=-L/2+0.8,x1=L/2-0.6;
-  if(pipes)for(let i=0;i<36;i++){const u=(i/36+time*0.12)%1;put(coldI,c++,x1-(x1-x0)*u,2.78,-0.2);put(hotI,h++,x0+(x1-x0)*u,2.8,0.15);}
+  if(pipes)for(let i=0;i<36;i++){const u=(i/36+time*0.12)%1;put(coldI,c++,x1-(x1-x0)*u,2.79,-0.16);put(hotI,h++,x0+(x1-x0)*u,2.79,0.2);}
   // each cabled rack: cold drop down the left rail, hot rise up the right rail
   racks.forEach(r=>{const R=r.userData.rack;if(R.kind==='P'||!r.visible)return;const x=r.position.x,yb=r.position.y-RH/2+0.2,yt=r.position.y+RH/2,z=r.position.z+0.63;
     for(let j=0;j<5;j++){const u=(j/5+time*0.45)%1;put(coldI,c++,x-0.25,yt-(yt-yb)*u,z,0.8);put(hotI,h++,x+0.25,yb+(yt-yb)*u,z,0.8);}});
   // to and from the dry cooler on the roof
-  if(T>=19.9)for(let j=0;j<10;j++){const u=(j/10+time*0.3)%1;put(hotI,h++,x1+0.15,2.8+(H+CH_H*0.6-2.8)*u,0.15);put(coldI,c++,x1-0.15,H+CH_H*0.6-(H+CH_H*0.6-2.78)*u,-0.2);}
+  if(T>=19.9)for(let j=0;j<10;j++){const u=(j/10+time*0.3)%1;put(hotI,h++,x1+0.15,2.79+(H+CH_H*0.6-2.79)*u,0.2);put(coldI,c++,x1-0.15,H+CH_H*0.6-(H+CH_H*0.6-2.79)*u,-0.16);}
   // power: switchgear along the overhead tray, then down into each rack top
-  if(T>=9.6){const xs=sg.position.x+0.4,xe=x1;for(let i=0;i<30;i++){const u=(i/30+time*0.25)%1;put(pwrI,p++,xs+(xe-xs)*u,2.83,-0.75,0.85);}
-    racks.forEach((r,ri)=>{if(!r.visible)return;const u=(time*0.6+ri*0.17)%1;put(pwrI,p++,r.position.x,2.8-(2.8-(r.position.y+RH/2))*u,-0.75,0.7);});}
+  if(T>=9.6){const xs=sg.position.x+0.4,xe=x1;for(let i=0;i<30;i++){const u=(i/30+time*0.25)%1;put(pwrI,p++,xs+(xe-xs)*u,2.72,0.62,0.85);}
+    racks.forEach((r,ri)=>{if(!r.visible)return;const u=(time*0.6+ri*0.17)%1;put(pwrI,p++,r.position.x+0.2,2.72-(2.72-(r.position.y+RH/2))*u,0.0,0.7);});}
   for(;c<200;c++)put(coldI,c,0,-50,0,0.0001);for(;h<200;h++)put(hotI,h,0,-50,0,0.0001);for(;p<80;p++)put(pwrI,p,0,-50,0,0.0001);
   coldI.instanceMatrix.needsUpdate=hotI.instanceMatrix.needsUpdate=pwrI.instanceMatrix.needsUpdate=true;
 }
