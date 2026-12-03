@@ -419,21 +419,36 @@ const texSGSide=tex(512,660,(g,w,h)=>{sgBase(g,w,h);
   [16,180,344].forEach(x=>{louvers(g,x,16,150,56,9);louvers(g,x,h-72,150,56,9);g.strokeStyle='#b3b8be';g.lineWidth=2;g.strokeRect(x,86,150,h-172);
     g.fillStyle='#9aa0a7';g.fillRect(x+132,h/2-40,6,80);});
   g.fillStyle='#c8211b';g.fillRect(200,140,60,20);});
-// control panel, after the keynote frame: graphite cabinet, twin displays, lamp row, 3 × 6 grid of
-// pushbutton modules (red / amber / grey selector), nameplate and vent at the base
-const CPG={cols:[52,128,204],rows:[188,232,276,320,364,408],kind:[
-  'R','A','R', 'A','R','K', 'R','R','A', 'K','A','R', 'R','K','R', 'A','R','K']};
+// control panel, traced from the keynote close-up: graphite cabinet split into module plates —
+// twin screens, meter + orange/red main isolator, two LCD dial meters, lamp rows, selectors, emergency stops
+const CPW=0.47,CPC=[52,128,204];
+const LAMPS=[ // [u, v, colour, lit]
+  [34,228,'#e8382f',1],[52,228,'#2fd14a',1],[70,228,'#ff9a3a',1],[128,228,'#e8382f',1],
+  [38,272,'#e8382f',1],[66,272,'#1e5a28',0],[114,272,'#ffb04a',1],[142,272,'#1e5a28',0],[190,272,'#4a1612',0],[218,272,'#39e85a',1],
+  [52,336,'#e8382f',1],[128,336,'#e8382f',1],[190,336,'#e8382f',1],[218,336,'#1e5a28',0],[218,404,'#39e85a',1]];
+const KNOBS=[[52,298],[128,298],[204,298],[204,362],[52,424],[128,424],[204,428]];
+const DIALS=[[52,188],[128,188]];
+const ESTOPS=[[52,362],[128,362]];
 const texControl=tex(256,512,(g,w,h)=>{
-  g.fillStyle='#4a4e54';g.fillRect(0,0,w,h);g.strokeStyle='#2c2f33';g.lineWidth=5;g.strokeRect(5,5,w-10,h-10);
-  g.strokeStyle='#5d6268';g.lineWidth=2;g.strokeRect(14,14,w-28,h-28);
-  [[28,28],[136,28]].forEach(([x,y])=>{g.fillStyle='#1b1e22';g.fillRect(x-4,y-4,100,72);g.fillStyle='#0c1418';g.fillRect(x,y,92,64);
-    g.fillStyle='#d9f2ff';g.fillRect(x+8,y+10,52,6);g.fillStyle='#7fd8ff';g.fillRect(x+8,y+24,70,4);g.fillRect(x+8,y+34,44,4);g.fillStyle='#7ccf22';g.fillRect(x+8,y+46,30,6);});
-  g.fillStyle='#e4e6e9';g.fillRect(28,112,200,18);g.fillStyle='#4a4e54';for(let i=0;i<5;i++)g.fillRect(36+i*38,117,26,3);
-  [[60,'#ff8a1e'],[128,'#e8382f'],[196,'#f1f2f4']].forEach(([x,c])=>{g.fillStyle='#2a2d31';g.beginPath();g.arc(x,150,12,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(x,150,8,0,7);g.fill();});
-  CPG.rows.forEach(y=>CPG.cols.forEach(x=>{g.fillStyle='#6b7077';g.fillRect(x-30,y-20,60,40);g.strokeStyle='#3b3e43';g.lineWidth=2;g.strokeRect(x-30,y-20,60,40);
-    g.fillStyle='#2b2e33';g.beginPath();g.arc(x,y-3,13,0,7);g.fill();g.fillStyle='#eef0f2';g.fillRect(x-14,y+10,28,6);}));
-  g.fillStyle='#d6d9dc';g.fillRect(70,440,116,16);g.fillStyle='#2b2e33';g.font='bold 11px monospace';g.fillText('DSX · CTRL',92,452);
-  g.fillStyle='#2f3236';for(let i=0;i<6;i++)g.fillRect(40,470+i*6,176,3);});
+  g.fillStyle='#34373c';g.fillRect(0,0,w,h);g.strokeStyle='#1d1f22';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);
+  const plate=(x,y,ww,hh)=>{g.fillStyle='#45494f';g.fillRect(x,y,ww,hh);g.strokeStyle='#26282c';g.lineWidth=2;g.strokeRect(x,y,ww,hh);g.fillStyle='rgba(255,255,255,.05)';g.fillRect(x+2,y+2,ww-4,3);};
+  plate(14,20,228,128);
+  g.fillStyle='#1b1d20';g.fillRect(20,30,96,64);g.fillRect(136,36,102,64);
+  g.fillStyle='#dfe6ec';g.fillRect(24,34,88,56);g.fillStyle='#b9d4ff';g.fillRect(140,40,94,56);
+  g.fillStyle='#5b7fbf';g.fillRect(30,40,50,4);g.fillRect(146,46,60,4);g.fillRect(146,56,38,3);g.fillStyle='#7d93b8';g.fillRect(60,60,12,4);g.fillRect(200,76,22,4);
+  g.fillStyle='#d9dcdf';g.fillRect(24,106,58,26);g.fillStyle='#8c9198';g.fillRect(30,112,46,3);g.fillRect(30,120,30,3);
+  g.fillStyle='#e8781e';g.fillRect(106,100,44,44);
+  [[CPC[0],150],[CPC[1],150],[CPC[2],150]].forEach(([c,y])=>plate(c-36,y,72,58));
+  DIALS.forEach(([u])=>{g.fillStyle='#0f1a24';g.fillRect(u-22,156,44,14);g.fillStyle='#9fe0ff';g.fillRect(u-18,159,36,8);});
+  g.fillStyle='#d6d9dc';g.fillRect(CPC[2]-24,170,48,16);
+  [212,258,326,390].forEach((y,i)=>{const hh=[40,62,58,58][i];CPC.forEach(c=>plate(c-36,y,72,hh));});
+  plate(14,454,228,44);
+  g.fillStyle='#d6d9dc';g.fillRect(CPC[2]-24,222,48,14);
+  KNOBS.forEach(([u,v])=>{g.fillStyle='#e9ebed';g.fillRect(u-26,v-4,10,4);g.fillRect(u+16,v-4,10,4);g.fillRect(u-10,v+16,20,4);});
+  LAMPS.forEach(([u,v])=>{g.fillStyle='#1a1c1f';g.beginPath();g.arc(u,v,9,0,7);g.fill();g.fillStyle='#e9ebed';g.fillRect(u-7,v+12,14,3);});
+  ESTOPS.forEach(([u,v])=>{g.fillStyle='#e8781e';g.fillRect(u-17,v-17,34,34);});
+  g.fillStyle='#2a2d31';for(let i=0;i<4;i++)g.fillRect(30,466+i*8,196,4);
+  g.fillStyle='#d6d9dc';g.fillRect(90,480,76,10);});
 const mk=(t,emi)=>new THREE.MeshStandardMaterial({map:t,roughness:.6,emissiveMap:emi?t:null,emissive:emi?'#ffffff':'#000000',emissiveIntensity:emi?.25:0});
 M.rackC=mk(texNVL,true);M.rackN=mk(texNetFull,true);
 const texCDUrow=tex(256,512,(g,w,h)=>{g.fillStyle='#0b0c0e';g.fillRect(0,0,w,h);g.fillStyle='#17191c';g.fillRect(12,12,w-24,h-24);
@@ -512,26 +527,30 @@ part(sg,6,7,v3(-3,0,0));
 
 // control panel on legs
 const cp=new THREE.Group();
-const cpBody=new THREE.MeshStandardMaterial({color:'#4a4e54',roughness:.45,metalness:.4});
-cp.add(new THREE.Mesh(new THREE.BoxGeometry(0.6,1.55,0.32),[cpBody,cpBody,cpBody,cpBody,new THREE.MeshStandardMaterial({map:texControl,roughness:.5,metalness:.25}),cpBody]));
-{// raised pushbuttons, lamps and selector knobs so the face catches light like the keynote panel
- const U=u=>(u/256-0.5)*0.6,V=v=>(0.5-v/512)*1.55,FZ=0.16;
- const bez=new THREE.MeshStandardMaterial({color:'#1c1e21',metalness:.6,roughness:.35});
- const mats={R:new THREE.MeshStandardMaterial({color:'#d0241c',roughness:.3,emissive:'#3a0603',emissiveIntensity:.5}),
-   A:new THREE.MeshStandardMaterial({color:'#f08a1c',roughness:.3,emissive:'#3a1d02',emissiveIntensity:.5}),
-   K:new THREE.MeshStandardMaterial({color:'#9aa0a7',roughness:.35,metalness:.5})};
- const cyl=(r,d,m)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d,18),m);c.rotation.x=Math.PI/2;return c;};
- let i=0;CPG.rows.forEach(v=>CPG.cols.forEach(u=>{const k=CPG.kind[i++];const x=U(u),y=V(v-3);
-   const b=cyl(0.03,0.012,bez);b.position.set(x,y,FZ+0.006);cp.add(b);
-   if(k==='K'){const kn=cyl(0.02,0.03,mats.K);kn.position.set(x,y,FZ+0.025);cp.add(kn);const bar=box(0.034,0.009,0.012,mats.K);bar.position.set(x,y,FZ+0.044);bar.rotation.z=0.6;cp.add(bar);}
-   else{const p=cyl(0.022,0.022,mats[k]);p.position.set(x,y,FZ+0.022);cp.add(p);}}));
- [[60,'#ff8a1e'],[128,'#ff3b2f'],[196,'#ffffff']].forEach(([u,c])=>{const l=new THREE.Mesh(new THREE.SphereGeometry(0.016,14,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6,roughness:.2}));
-   l.rotation.x=Math.PI/2;l.position.set(U(u),V(150),FZ+0.004);cp.add(l);});
- const cap=box(0.62,0.025,0.34,cpBody);cap.position.y=0.79;cp.add(cap);
- const hdl=box(0.014,0.16,0.02,bez);hdl.position.set(U(240),V(300),FZ+0.012);cp.add(hdl);}
-[[-0.26,-0.1],[0.26,-0.1],[-0.26,0.1],[0.26,0.1]].forEach(([x,z])=>{const l=box(0.04,0.45,0.04,M.dark);l.position.set(x,-1.0,z);cp.add(l);});
+const cpBody=new THREE.MeshStandardMaterial({color:'#34373c',roughness:.45,metalness:.4});
+cp.add(new THREE.Mesh(new THREE.BoxGeometry(CPW,1.55,0.32),[cpBody,cpBody,cpBody,cpBody,new THREE.MeshStandardMaterial({map:texControl,roughness:.5,metalness:.25}),cpBody]));
+{const U=u=>(u/256-0.5)*CPW,V=v=>(0.5-v/512)*1.55,FZ=0.16;
+ const blackM=new THREE.MeshStandardMaterial({color:'#151618',metalness:.4,roughness:.35});
+ const whiteM=new THREE.MeshStandardMaterial({color:'#e6e8ea',roughness:.4});
+ const redM=new THREE.MeshStandardMaterial({color:'#c81d16',roughness:.3,emissive:'#300402',emissiveIntensity:.5});
+ const cyl=(r,d,m,seg)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d,seg||18),m);c.rotation.x=Math.PI/2;return c;};
+ LAMPS.forEach(([u,v,c,lit])=>{const ring=cyl(0.014,0.008,blackM);ring.position.set(U(u),V(v),FZ+0.004);cp.add(ring);
+   const l=new THREE.Mesh(new THREE.SphereGeometry(0.0105,14,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:lit?0.9:0.05,roughness:.2}));
+   l.rotation.x=Math.PI/2;l.position.set(U(u),V(v),FZ+0.008);cp.add(l);});
+ KNOBS.forEach(([u,v],i)=>{const base=cyl(0.019,0.01,blackM);base.position.set(U(u),V(v),FZ+0.005);cp.add(base);
+   const kb=cyl(0.012,0.022,blackM,12);kb.position.set(U(u),V(v),FZ+0.02);cp.add(kb);
+   const bar=box(0.03,0.008,0.012,whiteM);bar.position.set(U(u),V(v),FZ+0.032);bar.rotation.z=[0.7,-0.7,0][i%3];cp.add(bar);});
+ DIALS.forEach(([u,v])=>{const d=cyl(0.026,0.014,blackM,24);d.position.set(U(u),V(v),FZ+0.007);cp.add(d);
+   const p=box(0.004,0.022,0.004,whiteM);p.position.set(U(u),V(v)+0.008,FZ+0.016);cp.add(p);});
+ ESTOPS.forEach(([u,v])=>{const col=cyl(0.012,0.016,blackM);col.position.set(U(u),V(v),FZ+0.008);cp.add(col);
+   const m=new THREE.Mesh(new THREE.SphereGeometry(0.024,18,10,0,Math.PI*2,0,Math.PI/2),redM);m.rotation.x=Math.PI/2;m.scale.y=0.55;m.position.set(U(u),V(v),FZ+0.016);cp.add(m);});
+ const iso=cyl(0.016,0.012,blackM);iso.position.set(U(128),V(122),FZ+0.006);cp.add(iso);
+ const ih=box(0.016,0.05,0.018,redM);ih.position.set(U(128),V(122),FZ+0.018);ih.rotation.z=0.35;cp.add(ih);
+ const latch=box(0.012,0.12,0.018,blackM);latch.position.set(U(12),V(276),FZ+0.009);cp.add(latch);
+ const cap=box(CPW+0.02,0.025,0.34,cpBody);cap.position.y=0.79;cp.add(cap);}
+[[-0.2,-0.1],[0.2,-0.1],[-0.2,0.1],[0.2,0.1]].forEach(([x,z])=>{const l=box(0.04,0.45,0.04,M.dark);l.position.set(x,-1.0,z);cp.add(l);});
 [-0.18,-0.06,0.06].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.7,8),M.dark);c.position.set(x,1.12,-0.05);cp.add(c);});
-cp.scale.x=0.78;cp.position.set(xm(1.66),B+0.45+0.775,-0.5);part(cp,6.2,7.1,v3(0,0,3));
+cp.position.set(xm(1.66),B+0.45+0.775,-0.5);part(cp,6.2,7.1,v3(0,0,3));
 // easter egg: a green snack bag on top of the control panel, the Taiwanese engineers' charm for machines that keep running
 {const tx=tex(256,320,(g,w,h)=>{
    const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#8fd14f');gr.addColorStop(1,'#5aa02c');g.fillStyle=gr;g.fillRect(0,0,w,h);
