@@ -394,8 +394,8 @@ const texPwrRack=texHi(256,512,(g,w,h)=>{frame(g,w,h);g.fillStyle='#121316';g.fi
 // switchgear, traced from the keynote: light-grey cabinet, louver bands top and bottom, an open wiring window,
 // a metering door with gauges and a red warning label; louvered side panels facing the aisle
 function louvers(g,x,y,w,h,n){g.fillStyle='#b9bec4';g.fillRect(x,y,w,h);for(let i=0;i<n;i++){const yy=y+3+i*(h-6)/n;g.fillStyle='#8c9198';g.fillRect(x+3,yy,w-6,(h-6)/n*0.45);g.fillStyle='#eef0f2';g.fillRect(x+3,yy+(h-6)/n*0.45,w-6,1.5);}}
-function sgBase(g,w,h){const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#e8eaec');gr.addColorStop(1,'#d3d6da');g.fillStyle=gr;g.fillRect(0,0,w,h);
-  g.strokeStyle='#a9aeb5';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);}
+function sgBase(g,w,h){const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#e4e2dd');gr.addColorStop(1,'#cfccc6');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='#a7a39c';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);
+  const v=g.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(0.85,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(60,52,40,.12)');g.fillStyle=v;g.fillRect(0,0,w,h);}
 const texSGFront=tex(256,660,(g,w,h)=>{sgBase(g,w,h);
   louvers(g,16,16,224,56,9);louvers(g,16,h-72,224,56,9);
   g.strokeStyle='#b3b8be';g.lineWidth=2;g.strokeRect(14,86,228,h-172);g.beginPath();g.moveTo(128,86);g.lineTo(128,h-86);g.stroke();
@@ -456,27 +456,38 @@ const racks=[];let HERO=0,order=0;
 }));
 // switchgear against left end wall
 const mSGF=new THREE.MeshStandardMaterial({map:texSGFront,roughness:.5,metalness:.15}),mSGS=new THREE.MeshStandardMaterial({map:texSGSide,roughness:.5,metalness:.15});
-const mSGt=new THREE.MeshStandardMaterial({color:'#d9dcdf',roughness:.5,metalness:.15});
-// end face of the switchgear: it fills the open container end (louver band, wiring window, metering door, red labels, louver band)
+const mSGt=new THREE.MeshStandardMaterial({color:'#d8d5cf',roughness:.6,metalness:.1});
+// end face, after the keynote close-up: perforated vent bands, panel seams, a tall wiring window, a lower door with a red knob
 const texSGEnd=tex(640,600,(g,w,h)=>{sgBase(g,w,h);
-  louvers(g,16,16,w-32,46,8);louvers(g,16,h-62,w-32,46,8);
-  g.strokeStyle='#b3b8be';g.lineWidth=2;g.strokeRect(14,72,370,h-144);g.strokeRect(392,72,w-406,h-144);
-  // left section: wiring window over a blank door
-  g.fillStyle='#13151a';g.fillRect(56,104,150,210);g.strokeStyle='#c6cacf';g.lineWidth=5;g.strokeRect(56,104,150,210);
-  for(let i=0;i<9;i++){g.strokeStyle=i%3?'#2a2d33':'#3e424a';g.lineWidth=3.5;g.beginPath();g.moveTo(70+i*12,108);g.bezierCurveTo(60+i*14,180,120+i*5,240,84+i*10,310);g.stroke();}
-  g.fillStyle='#9aa0a7';g.fillRect(222,180,7,70);g.fillRect(238,180,7,70);
-  g.fillStyle='#e3e6e9';g.fillRect(60,340,300,180);g.strokeStyle='#b9bec4';g.strokeRect(60,340,300,180);
-  g.fillStyle='#c8211b';g.fillRect(300,250,46,20);
-  // right section: metering door with gauges, red warning labels
-  g.fillStyle='#dfe2e5';g.fillRect(410,300,200,200);g.strokeStyle='#a9aeb5';g.strokeRect(410,300,200,200);
-  [[450,335],[500,335]].forEach(([x,y])=>{g.fillStyle='#f6f6f4';g.beginPath();g.arc(x,y,14,0,7);g.fill();g.strokeStyle='#666';g.lineWidth=1.5;g.stroke();g.beginPath();g.moveTo(x,y);g.lineTo(x+7,y-8);g.stroke();});
-  g.fillStyle='#c8211b';g.fillRect(560,320,30,62);g.fillRect(560,400,30,40);g.fillStyle='#fff';g.fillRect(565,330,20,6);g.fillRect(565,410,20,6);
-  g.fillStyle='#e9ebed';g.fillRect(432,380,110,50);g.fillStyle='#8c9198';for(let i=0;i<5;i++)g.fillRect(438,386+i*9,96,3);
-  g.fillStyle='#9aa0a7';g.fillRect(400,200,6,80);});
-const mSGE=new THREE.MeshStandardMaterial({map:texSGEnd,roughness:.5,metalness:.15});
-const sg=new THREE.Mesh(new THREE.BoxGeometry(0.9,2.42,W-0.32),[mSGS,mSGE,mSGt,mSGt,mSGF,mSGt]);
-sg.position.set(-L/2+0.62,B+1.23,0);
-{const cab=new THREE.Group();for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.42,8),new THREE.MeshStandardMaterial({color:'#2a2d33',roughness:.6}));c.position.set(-0.25+i*0.065,1.42,-0.55);sg.add(c);}}part(sg,6,7,v3(-3,0,0));
+  const perf=(y0,y1)=>{g.fillStyle='#c9c6bf';g.fillRect(14,y0,w-28,y1-y0);g.fillStyle='#6f6c66';for(let y=y0+6;y<y1-3;y+=7)for(let x=22+((y/7)%2)*3.5;x<w-22;x+=7){g.beginPath();g.arc(x,y,1.7,0,7);g.fill();}};
+  perf(18,70);perf(548,588);
+  g.strokeStyle='#aeaaa3';g.lineWidth=2.5;[[14,78,w-28,462]].forEach(r=>g.strokeRect(...r));
+  [210,430].forEach(x=>{g.beginPath();g.moveTo(x,78);g.lineTo(x,540);g.stroke();});
+  g.beginPath();g.moveTo(210,336);g.lineTo(430,336);g.stroke();
+  g.fillStyle='#15171b';g.fillRect(226,104,74,220);
+  g.fillStyle='#c8211b';g.fillRect(596,326,22,26);g.fillStyle='#fff';g.fillRect(600,332,14,4);g.fillRect(600,340,10,3);
+  g.fillStyle='#ecebe7';g.fillRect(470,120,60,36);g.fillStyle='#9a968f';for(let i=0;i<3;i++)g.fillRect(476,126+i*9,48,3);
+  for(let i=0;i<260;i++){g.fillStyle=`rgba(90,84,74,${Math.random()*0.05})`;g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*6,1+Math.random()*3);}});
+const mSGE=new THREE.MeshStandardMaterial({map:texSGEnd,roughness:.62,metalness:.1});
+
+const sg=new THREE.Mesh(new THREE.BoxGeometry(0.9,2.42,W-0.5),[mSGS,mSGE,mSGt,mSGt,mSGF,mSGt]);
+sg.position.set(-L/2+0.72,B+1.25,0);
+// 3D relief on the switchgear: framed window with real cables, red knob, plinth, top cap, lifting eyes, cable run to the tray
+{const D=W-0.5,FX=-0.45,uz=px=>-D/2+px/640*D,vy=py=>1.21-py/600*2.42;
+ const frameM=new THREE.MeshStandardMaterial({color:'#e9e7e2',roughness:.5,metalness:.15}),cblM=new THREE.MeshStandardMaterial({color:'#1d1f23',roughness:.55});
+ const z0=uz(226),z1=uz(300),y0=vy(104),y1=vy(324),zc=(z0+z1)/2,yc=(y0+y1)/2,fw=z1-z0,fh=y0-y1;
+ [[0,fh/2+0.015,fw+0.06,0.03],[0,-fh/2-0.015,fw+0.06,0.03],[-fw/2-0.015,0,0.03,fh],[fw/2+0.015,0,0.03,fh]].forEach(([dz,dy,wz,hy])=>{const f=box(0.035,hy,wz,frameM);f.position.set(FX-0.017,yc+dy,zc+dz);sg.add(f);});
+ for(let i=0;i<6;i++){const zz=z0+0.02+i*(fw-0.04)/5;const c=new THREE.CatmullRomCurve3([new THREE.Vector3(FX+0.02,y0-0.01,zz),new THREE.Vector3(FX-0.004,yc+0.1,zz+(i%2?0.012:-0.012)),new THREE.Vector3(FX-0.006,yc-0.15,zz-(i%2?0.01:-0.01)),new THREE.Vector3(FX+0.02,y1+0.01,zz+0.01)]);
+   sg.add(new THREE.Mesh(new THREE.TubeGeometry(c,16,0.011,6,false),cblM));}
+ const kn=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.03,16),M.red);kn.rotation.z=Math.PI/2;kn.position.set(FX-0.015,vy(380),uz(300));sg.add(kn);
+ const hb=box(0.03,0.06,0.016,M.red);hb.position.set(FX-0.03,vy(380),uz(300));sg.add(hb);
+ const plinth=box(0.86,0.08,D-0.04,new THREE.MeshStandardMaterial({color:'#3a3c40',roughness:.6}));plinth.position.y=-1.21-0.0+0.04;sg.add(plinth);
+ const cap=box(0.94,0.04,D+0.04,frameM);cap.position.y=1.23;sg.add(cap);
+ [[-0.38,-D/2+0.08],[-0.38,D/2-0.08],[0.38,-D/2+0.08],[0.38,D/2-0.08]].forEach(([x,z])=>{const e=new THREE.Mesh(new THREE.TorusGeometry(0.03,0.008,6,12),frameM);e.position.set(x,1.28,z);sg.add(e);});
+ for(let i=0;i<5;i++){const z=-0.62+i*0.07;const c=new THREE.CatmullRomCurve3([new THREE.Vector3(-0.28+i*0.02,1.24,z),new THREE.Vector3(-0.28+i*0.02,1.42,z),new THREE.Vector3(-0.05,1.5,-0.72),new THREE.Vector3(0.55,1.44,-0.78)]);
+   sg.add(new THREE.Mesh(new THREE.TubeGeometry(c,20,0.026,8,false),cblM));}}
+part(sg,6,7,v3(-3,0,0));
+
 // control panel on legs
 const cp=new THREE.Group();
 const cpBody=new THREE.MeshStandardMaterial({color:'#8f959c',roughness:.45,metalness:.35});
