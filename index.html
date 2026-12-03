@@ -289,7 +289,7 @@ const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
   const cb=box(0.2,0.16,0.2,M.baseRail);cb.position.set(sx*(L/2-0.08),0.08,sz*(W/2-0.08));part(cb,6.45,7.0,v3(0,-1,0));
   [[0.06,0.03],[0.03,0.06]].forEach(([a,b2])=>{const hole=box(b2>a?0.002:0.07,0.05,b2>a?0.07:0.002,M.dark);hole.position.set(sx*(L/2-0.08)+(b2>a?sx*0.1:0),0.08,sz*(W/2-0.08)+(b2>a?0:sz*0.1));part(hole,6.45,7.0,v3(0,-1,0));});});
 [-1,1].forEach(sz=>{const r=box(L,0.14,0.12,M.frame);r.position.set(0,H-0.07,sz*(W/2-0.06));part(r,6.6,7.4,v3(0,4,0));});
-[-1,1].forEach(sx=>{const e=new THREE.Mesh(new THREE.BoxGeometry(0.05,WH,W-0.3),(sx<0?[M.inner,M.end,M.white,M.white,M.white,M.white]:[M.end,M.inner,M.white,M.white,M.white,M.white]));e.position.set(sx*(L/2-0.04),B+WH/2,0);part(e,6.7,7.5,v3(sx*3,0,0));});
+[-1,1].forEach(sx=>{const e=new THREE.Mesh(new THREE.BoxGeometry(0.05,WH,W-0.3),(sx<0?[M.inner,M.end,M.white,M.white,M.white,M.white]:[M.end,M.inner,M.white,M.white,M.white,M.white]));e.position.set(sx*(L/2-0.04),B+WH/2,0);part(e,sx<0?12.3:6.7,sx<0?13.1:7.5,v3(sx*3,0,0));});
 
 // interior: matches the keynote cutaway, left to right:
 // switchgear · control panel · suppression cylinder · [3× NVL72 + power rack] · aisle · [4× NVL72] · aisle · [power rack + network ×3]
@@ -457,9 +457,26 @@ const racks=[];let HERO=0,order=0;
 // switchgear against left end wall
 const mSGF=new THREE.MeshStandardMaterial({map:texSGFront,roughness:.5,metalness:.15}),mSGS=new THREE.MeshStandardMaterial({map:texSGSide,roughness:.5,metalness:.15});
 const mSGt=new THREE.MeshStandardMaterial({color:'#d9dcdf',roughness:.5,metalness:.15});
-const sg=new THREE.Mesh(new THREE.BoxGeometry(0.95,2.42,1.15),[mSGS,mSGt,mSGt,mSGt,mSGF,mSGt]);
-sg.position.set(xm(0.5),B+1.23,-0.47);
-{const cab=new THREE.Group();for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.42,8),new THREE.MeshStandardMaterial({color:'#2a2d33',roughness:.6}));c.position.set(-0.3+i*0.07,1.42,-0.2);sg.add(c);}}part(sg,6,7,v3(-3,0,0));
+// end face of the switchgear: it fills the open container end (louver band, wiring window, metering door, red labels, louver band)
+const texSGEnd=tex(640,600,(g,w,h)=>{sgBase(g,w,h);
+  louvers(g,16,16,w-32,46,8);louvers(g,16,h-62,w-32,46,8);
+  g.strokeStyle='#b3b8be';g.lineWidth=2;g.strokeRect(14,72,370,h-144);g.strokeRect(392,72,w-406,h-144);
+  // left section: wiring window over a blank door
+  g.fillStyle='#13151a';g.fillRect(56,104,150,210);g.strokeStyle='#c6cacf';g.lineWidth=5;g.strokeRect(56,104,150,210);
+  for(let i=0;i<9;i++){g.strokeStyle=i%3?'#2a2d33':'#3e424a';g.lineWidth=3.5;g.beginPath();g.moveTo(70+i*12,108);g.bezierCurveTo(60+i*14,180,120+i*5,240,84+i*10,310);g.stroke();}
+  g.fillStyle='#9aa0a7';g.fillRect(222,180,7,70);g.fillRect(238,180,7,70);
+  g.fillStyle='#e3e6e9';g.fillRect(60,340,300,180);g.strokeStyle='#b9bec4';g.strokeRect(60,340,300,180);
+  g.fillStyle='#c8211b';g.fillRect(300,250,46,20);
+  // right section: metering door with gauges, red warning labels
+  g.fillStyle='#dfe2e5';g.fillRect(410,300,200,200);g.strokeStyle='#a9aeb5';g.strokeRect(410,300,200,200);
+  [[450,335],[500,335]].forEach(([x,y])=>{g.fillStyle='#f6f6f4';g.beginPath();g.arc(x,y,14,0,7);g.fill();g.strokeStyle='#666';g.lineWidth=1.5;g.stroke();g.beginPath();g.moveTo(x,y);g.lineTo(x+7,y-8);g.stroke();});
+  g.fillStyle='#c8211b';g.fillRect(560,320,30,62);g.fillRect(560,400,30,40);g.fillStyle='#fff';g.fillRect(565,330,20,6);g.fillRect(565,410,20,6);
+  g.fillStyle='#e9ebed';g.fillRect(432,380,110,50);g.fillStyle='#8c9198';for(let i=0;i<5;i++)g.fillRect(438,386+i*9,96,3);
+  g.fillStyle='#9aa0a7';g.fillRect(400,200,6,80);});
+const mSGE=new THREE.MeshStandardMaterial({map:texSGEnd,roughness:.5,metalness:.15});
+const sg=new THREE.Mesh(new THREE.BoxGeometry(0.9,2.42,W-0.32),[mSGS,mSGE,mSGt,mSGt,mSGF,mSGt]);
+sg.position.set(-L/2+0.62,B+1.23,0);
+{const cab=new THREE.Group();for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.42,8),new THREE.MeshStandardMaterial({color:'#2a2d33',roughness:.6}));c.position.set(-0.25+i*0.065,1.42,-0.55);sg.add(c);}}part(sg,6,7,v3(-3,0,0));
 // control panel on legs
 const cp=new THREE.Group();
 const cpBody=new THREE.MeshStandardMaterial({color:'#8f959c',roughness:.45,metalness:.35});
