@@ -25,12 +25,16 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 .cap{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));pointer-events:none;max-width:560px;transition:opacity .45s}
 .cap.fade{opacity:0}
 .cap{text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.45)}
-.cap p{color:#c9ccd1}
+.cap p{color:#e2e4e8;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.75),0 0 28px rgba(0,0,0,.55)}
+.cap p b{color:var(--fg);font-weight:600}
+.cap p a{pointer-events:auto;color:var(--fg);text-decoration:underline;text-decoration-color:var(--green);text-underline-offset:3px}
+.cap p a:hover{color:var(--green)}
+.cap p a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .eyebrow{font:600 11px/1 var(--f-mono);letter-spacing:.2em;color:var(--green);text-transform:uppercase}
 .cap h1{margin:8px 0 6px;font:700 clamp(26px,5vw,48px)/1 var(--f-disp);letter-spacing:.01em;text-wrap:balance}
 .stat{font:600 clamp(14px,2.2vw,18px)/1.3 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--fg);display:flex;flex-wrap:wrap;gap:4px 14px}
 .stat span{border-left:2px solid var(--green);padding-left:8px}
-.cap p{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--mute);max-width:40ch}
+.cap p{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--mute);max-width:46ch}
 .rail{position:fixed;left:0;right:0;bottom:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(to top,rgba(5,6,7,.96) 55%,rgba(5,6,7,0));display:flex;flex-direction:column;gap:8px}
 .row{display:flex;gap:8px;align-items:stretch}
 .ctl{flex:0 0 auto;font:600 13px var(--f-body);color:var(--fg);background:#101317;border:1px solid var(--line);border-radius:4px;padding:0 12px;min-height:40px;cursor:pointer;display:flex;align-items:center;gap:6px}
@@ -122,7 +126,7 @@ const CH=[
  {t:11,eye:'Vera Rubin NVL72 DSX POD', title:'整櫃整合進貨櫃', stat:['25 exaFLOPS AI','17 km 網路線材'], body:'運算機櫃、網路、配電、消防與液冷管線，在工廠內一次整合。', en:{title:'Integrated Into the Container', stat:['25 exaFLOPS of AI','17 km of networking cable'], body:'Compute racks, networking, power distribution, fire suppression and liquid-cooling piping are integrated in the factory in one pass.'}},
  {t:18,eye:'Factory-Built · Pre-Tested', title:'封櫃，整台出貨', stat:['28,500 kg','1,000 萬個元件'], body:'機櫃間佈線、配電、液冷與管線都在工廠完成，並在運送前做功能驗證。', en:{title:'Sealed and Shipped Whole', stat:['28,500 kg','10 million components'], body:'Rack-to-rack cabling, power, liquid cooling and piping are completed in the factory and functionally validated before transport.'}},
  {t:24,eye:'DSX POD Dry Coolers', title:'乾式冷卻器', stat:['零耗水'], body:'冷卻模組直接疊在 POD 上方，以風扇散熱，不消耗水資源。', en:{title:'Dry Coolers', stat:['Zero water consumption'], body:'The cooling module stacks directly on top of the POD and rejects heat with fans, using no water.'}},
- {t:30,eye:'800 VDC Power Center', title:'800 VDC 電力中心', stat:['供電更多','銅材減少 45%'], body:'高壓直流母線直送 POD，降低轉換損耗與線材用量。', en:{title:'800 VDC Power Center', stat:['More power','45% less copper'], body:'A high-voltage DC busway feeds each POD directly, cutting conversion losses and cable use.'}},
+ {t:30,eye:'800 VDC Power Center', title:'800 VDC 電力中心', stat:['供電更多','銅材減少 45%','DSX MaxLPS'], body:'<b>最大化電力的有效運用</b>　運用 <a href="https://www.nvidia.com/en-us/data-center/technologies/800-vdc-architecture/?ncid=so-link-106562" target="_blank" rel="noopener">800 VDC</a> 架構與 <a href="https://www.nvidia.com/en-us/data-center/products/dsx/maxlps/?ncid=so-link-106562" target="_blank" rel="noopener">NVIDIA DSX MaxLPS</a>，進行政策導向的電力控制、動態工作負載協調及高擬真遙測，在既定電力限制內將輸送量最大化。', en:{title:'800 VDC Power Center', stat:['More power','45% less copper','DSX MaxLPS'], body:'<b>Maximize power efficiency.</b> The <a href="https://www.nvidia.com/en-us/data-center/technologies/800-vdc-architecture/?ncid=so-link-106562" target="_blank" rel="noopener">800 VDC</a> architecture and <a href="https://www.nvidia.com/en-us/data-center/products/dsx/maxlps/?ncid=so-link-106562" target="_blank" rel="noopener">NVIDIA DSX MaxLPS</a> deliver policy-driven power control, dynamic workload orchestration and high-fidelity telemetry, maximizing throughput within a fixed power budget.'}},
  {t:36,eye:'NVIDIA DSX PODs', title:'貨櫃就是 AI 工廠', stat:['6 個月 → 最快 14 天','2027 年初全球交付'], body:'在已備妥的場地，部署時間從六個月縮短到最快 14 天，以模組化複製擴展成整座 AI 工廠園區。', en:{title:'The Container Is the AI Factory', stat:['6 months → as little as 14 days','Worldwide delivery early 2027'], body:'At a prepared site, deployment drops from six months to as little as 14 days, and modular PODs scale out into a full AI factory campus.'}},
 ];
 const END=46;
@@ -702,7 +706,7 @@ function setCaption(i){
   cap.classList.add('fade');
   setTimeout(()=>{const c=txt(CH[i]);
     document.getElementById('c-eye').textContent=c.eye;document.getElementById('c-title').textContent=c.title;
-    document.getElementById('c-stat').innerHTML=c.stat.map(s=>`<span>${s}</span>`).join('');document.getElementById('c-body').textContent=c.body;
+    document.getElementById('c-stat').innerHTML=c.stat.map(s=>`<span>${s}</span>`).join('');document.getElementById('c-body').innerHTML=c.body;
     cap.classList.remove('fade');},chIdx<0?0:280);
 }
 
