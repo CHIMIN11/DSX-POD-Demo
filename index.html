@@ -52,7 +52,12 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 .tw-key{display:flex;gap:12px;margin-top:9px;color:var(--mute)}.tw-key span{display:flex;align-items:center;gap:5px}.tw-key b{font-weight:400}
 .tw-key i{width:8px;height:8px;border-radius:50%}
 .ctl.twin-btn[aria-pressed="true"]{border-color:#3ec5ff;color:#3ec5ff;background:rgba(62,197,255,.12)}
-.note{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:11px var(--f-mono);color:var(--mute)}
+.note{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font:11px var(--f-mono);color:var(--mute)}
+.note-end{display:flex;align-items:center;gap:14px;margin-left:auto}
+.threads{display:inline-flex;align-items:center;gap:5px;color:var(--fg);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font:600 11px var(--f-mono);background:rgba(16,19,23,.7);transition:border-color .2s,color .2s}
+.threads b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--fg);color:#050607;font:700 12px/1 var(--f-body)}
+.threads:hover{border-color:var(--green);color:var(--green)}
+.threads:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 @media (max-width:640px){
   .cap p{display:none}.note .hint{display:none}
   .cap h1{font-size:clamp(24px,7.2vw,32px)}
@@ -67,7 +72,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
   #play{flex:0 0 52px}
   .twin{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));width:auto;padding:10px 12px}
   .tw-dl{grid-template-columns:auto auto auto auto;gap:3px 8px}.tw-dl dd{text-align:left}
-  .note{font-size:10px;line-height:1.4}
+  .note{font-size:10px;line-height:1.4;flex-wrap:nowrap}
+  .note #note-src{min-width:0}
+  .threads{flex:0 0 auto;font-size:10px}
 }
 </style>
 
@@ -100,7 +107,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
     <button class="ctl" id="xray" aria-pressed="false" disabled>透視</button>
     <button class="ctl" id="lang" aria-label="Switch language">EN</button>
   </div>
-  <div class="note"><span id="note-src">數據取自 GTC 主題演講與 NVIDIA 新聞稿（2026/10/21）· 場景為概念示意</span><span class="hint" id="note-hint">拖曳旋轉 · 滾輪/雙指縮放</span></div>
+  <div class="note"><span id="note-src">數據取自 GTC 主題演講與 NVIDIA 新聞稿（2026/10/21）· 場景為概念示意</span><span class="note-end"><span class="hint" id="note-hint">拖曳旋轉 · 滾輪/雙指縮放</span><a class="threads" href="https://www.threads.com/@chimin_design" target="_blank" rel="noopener" aria-label="Threads @chimin_design"><b>@</b>chimin_design</a></span></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
