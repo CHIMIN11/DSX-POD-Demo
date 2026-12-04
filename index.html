@@ -393,10 +393,31 @@ const texNetSw=texHi(256,512,(g,w,h)=>{
   lip(g,404,6);
   racetrackBundle(g);
 });
-const texPwrRack=texHi(256,512,(g,w,h)=>{frame(g,w,h);g.fillStyle='#121316';g.fillRect(14,10,w-28,h-40);
-  g.fillStyle='#9fd6ff';g.fillRect(150,140,46,20);
-  for(let r=0;r<5;r++)for(let c=0;c<2;c++){const x=92+c*72,y=88+r*76+(c?0:0);g.fillStyle='#040405';g.beginPath();g.arc(x,y+(r>0?40:0),24,0,7);g.fill();
-    g.strokeStyle='#2c2f35';g.lineWidth=2;g.stroke();g.strokeStyle='#1e2024';for(let k=0;k<4;k++){g.beginPath();g.moveTo(x,y+(r>0?40:0));g.lineTo(x+Math.cos(k*1.57+.4)*20,y+(r>0?40:0)+Math.sin(k*1.57+.4)*20);g.stroke();}}});
+// power rack front, traced from the keynote close-up: matte black door, two columns of six fans with
+// recessed shrouds and grilles, a small blue status display between the first and second rows, a vertical
+// handle on the left edge and a dark plinth
+const texPwrRack=texHi(256,512,(g,w,h)=>{
+  g.fillStyle='#0c0d0f';g.fillRect(0,0,w,h);
+  const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#16171a');gr.addColorStop(.5,'#111214');gr.addColorStop(1,'#16171a');
+  g.fillStyle=gr;g.fillRect(8,6,w-16,h-30);
+  g.strokeStyle='#050506';g.lineWidth=3;g.strokeRect(8,6,w-16,h-30);
+  g.fillStyle='#07080a';g.fillRect(0,h-24,w,24);
+  const rows=[44,148,206,264,322,380],cols=[92,168],R=26;
+  rows.forEach(y=>cols.forEach(x=>{
+    g.fillStyle='#060607';g.beginPath();g.arc(x,y,R+4,0,7);g.fill();
+    const rg=g.createRadialGradient(x,y,4,x,y,R);rg.addColorStop(0,'#2a2c30');rg.addColorStop(1,'#141518');g.fillStyle=rg;g.beginPath();g.arc(x,y,R,0,7);g.fill();
+    g.strokeStyle='#08090a';g.lineWidth=2;for(let k=0;k<6;k++){const a=k*Math.PI/3+0.3;g.beginPath();g.moveTo(x+Math.cos(a)*6,y+Math.sin(a)*6);
+      g.quadraticCurveTo(x+Math.cos(a+0.5)*16,y+Math.sin(a+0.5)*16,x+Math.cos(a+0.9)*(R-2),y+Math.sin(a+0.9)*(R-2));g.stroke();}
+    g.strokeStyle='rgba(255,255,255,.09)';g.lineWidth=1;[R-4,R-10,R-16].forEach(r=>{g.beginPath();g.arc(x,y,r,0,7);g.stroke();});
+    g.beginPath();g.moveTo(x-R+3,y);g.lineTo(x+R-3,y);g.moveTo(x,y-R+3);g.lineTo(x,y+R-3);g.stroke();
+    g.fillStyle='#202226';g.beginPath();g.arc(x,y,6,0,7);g.fill();
+    g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=2;g.beginPath();g.arc(x,y,R+3,Math.PI*1.05,Math.PI*1.65);g.stroke();}));
+  // status display
+  g.fillStyle='#050608';g.fillRect(108,88,44,28);g.fillStyle='#24557f';g.fillRect(111,91,38,22);
+  g.fillStyle='#8cc4ee';g.fillRect(115,96,22,2);g.fillRect(115,102,15,2);g.fillStyle='#b8dcf5';g.fillRect(139,104,6,5);
+  // handle
+  g.fillStyle='#2a2c30';g.fillRect(30,240,7,64);g.fillStyle='#3a3d42';g.fillRect(31,240,2,64);
+  g.fillStyle='#1c1d20';g.fillRect(26,236,15,6);g.fillRect(26,302,15,6);});
 // switchgear, traced from the keynote: light-grey cabinet, louver bands top and bottom, an open wiring window,
 // a metering door with gauges and a red warning label; louvered side panels facing the aisle
 function louvers(g,x,y,w,h,n){g.fillStyle='#b9bec4';g.fillRect(x,y,w,h);for(let i=0;i<n;i++){const yy=y+3+i*(h-6)/n;g.fillStyle='#8c9198';g.fillRect(x+3,yy,w-6,(h-6)/n*0.45);g.fillStyle='#eef0f2';g.fillRect(x+3,yy+(h-6)/n*0.45,w-6,1.5);}}
